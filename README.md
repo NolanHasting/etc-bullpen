@@ -33,3 +33,41 @@ Desk owners can set a display name and a role-inspired accessory, or upload an o
 main.js handles Firebase Auth, Realtime Database subscriptions, meetings and browser notifications. office.js draws the rotated SVG floor plan. public contains Hosting assets. Generated app.js is excluded from Git and rebuilt by npm. database.rules.json denies access by default. Member records map anonymous user IDs to private keys, passes map keys to desks, and room contains roster and calls. Only the CLI operator provisions passes. The displayed desk comes from the invitation prefix and authorization is enforced by the key in database rules.
 
 Desktop alerts require permission, HTTPS and a running tab. Alerts fire on a rise in room level caused by another desk. Sleeping or closed tabs may miss alerts. No push service, Slack, extension or calendar integration yet. The favicon and tab title reflect the requested level. Review pilot permissions, expired record cleanup and link rotation before wider use.
+
+## Automatic deployments from GitHub
+
+GitHub Actions deploys Hosting and Realtime Database rules to etcbullpen after relevant changes reach main. It builds and runs the rules tests first. It does not run launch.mjs or replace roster data, desk links or profiles. The workflow uses short-lived Google credentials through Workload Identity Federation.
+
+### Connect GitHub once
+
+As the etcbullpen project owner, open [Google Cloud Shell](https://console.cloud.google.com/?project=etcbullpen&cloudshell=true) in your browser. Run this setup once. It grants the deployment identity access on etcbullpen and restricts GitHub authentication to the main branch of the Bullpen repository (GitHub repository ID 1499428564).
+
+~~~bash
+set -e
+project=etcbullpen
+pool=bullpen-github
+provider=github
+service_account="github-deploy@${project}.iam.gserviceaccount.com"
+project_number="$(gcloud projects describe "$project" --format='value(projectNumber)')"
+gcloud services enable iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com --project="$project"
+gcloud iam service-accounts describe "$service_account" --project="$project" >/dev/null 2>&1 ||
+  gcloud iam service-accounts create github-deploy --project="$project" --display-name="The Bullpen GitHub deployer"
+for role in roles/firebasehosting.admin roles/firebasedatabase.admin roles/serviceusage.serviceUsageConsumer; do
+  gcloud projects add-iam-policy-binding "$project" --member="serviceAccount:$service_account" --role="$role" --condition=None
+done
+gcloud iam workload-identity-pools describe "$pool" --location=global --project="$project" >/dev/null 2>&1 ||
+  gcloud iam workload-identity-pools create "$pool" --location=global --project="$project" --display-name="The Bullpen GitHub"
+gcloud iam workload-identity-pools providers describe "$provider" --workload-identity-pool="$pool" --location=global --project="$project" >/dev/null 2>&1 ||
+  gcloud iam workload-identity-pools providers create-oidc "$provider" --workload-identity-pool="$pool" --location=global --project="$project" \
+    --issuer-uri=https://token.actions.githubusercontent.com \
+    --attribute-mapping='google.subject=assertion.sub,attribute.repository_id=assertion.repository_id' \
+    --attribute-condition="assertion.repository_id == '1499428564' && assertion.ref == 'refs/heads/main'"
+gcloud iam service-accounts add-iam-policy-binding "$service_account" --project="$project" \
+  --role=roles/iam.workloadIdentityUser \
+  --member="principalSet://iam.googleapis.com/projects/$project_number/locations/global/workloadIdentityPools/$pool/attribute.repository_id/1499428564"
+gcloud iam workload-identity-pools providers describe "$provider" --workload-identity-pool="$pool" --location=global --project="$project" --format='value(name)'
+~~~
+
+Copy the final line into the repository's [Actions variables](https://github.com/NolanHasting/etc-bullpen/settings/variables/actions) as a repository variable named FIREBASE_WIF_PROVIDER. The provider name is public configuration. No private key goes into GitHub. IAM changes can take several minutes to propagate.
+
+Open [Deploy Bullpen](https://github.com/NolanHasting/etc-bullpen/actions/workflows/deploy.yml), choose Run workflow on main and check for a green run. Future app and rules updates are deployed on push to main.

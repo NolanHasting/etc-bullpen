@@ -1,0 +1,56 @@
+name: Deploy Bullpen
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/**'
+      - '*.js'
+      - 'package*.json'
+      - 'firebase.json'
+      - '.firebaserc'
+      - 'database.rules.json'
+      - 'test.mjs'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: etcbullpen-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Check Firebase connection
+        env:
+          PROVIDER: ${{ vars.FIREBASE_WIF_PROVIDER }}
+        run: |
+          if [[ -z "$PROVIDER" ]]; then
+            echo "::error::Connect the Firebase deployment identity using the one-time setup in README.md."
+            exit 1
+          fi
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.FIREBASE_WIF_PROVIDER }}
+          service_account: github-deploy@etcbullpen.iam.gserviceaccount.com
+      - name: Deploy Hosting and Realtime Database rules
+        run: npm exec -- firebase deploy --only database,hosting --project etcbullpen --non-interactive
