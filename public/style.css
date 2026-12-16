@@ -110,3 +110,10 @@ textarea,#minutes,#state,#status-minutes{width:100%;padding:8px;border:1px solid
 @keyframes typing{0%,100%{stroke-dashoffset:32}60%,90%{stroke-dashoffset:0}}
 @media(min-width:691px) and (max-width:1140px){#presence{grid-column:1/-1}}
 @media(max-width:690px){#presence{grid-row:2}#meeting{grid-row:3}#board:not(.joining) #map{grid-row:4}#activity{grid-row:5}#profile{padding:14px}#profile fieldset button{font-size:11px}}
+
+#display-name{width:100%;padding:8px;border:1px solid #abbcd4;border-radius:8px}
+#profile-title,#person{overflow-wrap:anywhere}
+#picker{max-width:100%;min-width:0;text-overflow:ellipsis}
+#floor .desk span{max-width:100%;overflow-wrap:anywhere;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.12}
+#floor .desk svg{flex-shrink:0}
+#floor .desk span{flex-shrink:0}

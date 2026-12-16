@@ -1,3 +1,4 @@
+import {pushControls} from './push.js'
 import {portrait,defaults,createEditor} from './avatar.js'
 import {initializeApp} from 'firebase/app'
 import {getAuth,signInAnonymously,connectAuthEmulator} from 'firebase/auth'
@@ -23,14 +24,15 @@ const accessories = {
 }
 let profiles = {}
 const profileFor = i => profiles['s' + i] || {}
-const nameFor = i => roster[i]
+const nameFor = i => profileFor(i).name?.trim() || roster[i]
 // Default accessories reflect the ETC team directory.
 const role = new Map(Object.entries({
  comms: 'Alaisa Aliyah Emily Kevin Moxy', video: 'Ash Erin Ian Nolan',
  web: 'Hari Jon Joshita Rachel Sai', design: 'Kayla Scarlett Ty',
  learning: 'Dom Taylor', gator: 'Jason Michael Student'
 }).flatMap(([icon,names])=>names.split(' ').map(name=>[name,icon])))
-const edit=createEditor(accessories,role,nameFor,profileFor,profile=>{
+const push=pushControls($('push'),$('tip'),()=>me,toast)
+const edit=createEditor(accessories,role,nameFor,profileFor,async profile=>{
  if(!connected)throw Error()
  return set(ref(db,'office/profiles/s'+me),profile)
 })
@@ -61,6 +63,7 @@ $('status-form').onsubmit=async e=>{
 function selectDesk(i){
  if(busy)return
  me=i
+ push.deskChanged()
  localStorage.bullpenDesk=String(i)
  $('call-note').value=''
  $('board').classList.remove('joining')
@@ -68,8 +71,10 @@ function selectDesk(i){
  $('scroll').scrollLeft=desks[me].offsetLeft-$('scroll').clientWidth/2
  draw()
 }
+let inspecting
 function inspect(i) {
  if(me==null)return selectDesk(i)
+ inspecting=i
  const call = current(i)
  $('person').textContent = nameFor(i)
  $('details').textContent = connected ? [summary(i),text(call), call?.note].filter(Boolean).join('\n') : 'Waiting for connection'
@@ -77,7 +82,7 @@ function inspect(i) {
 }
 
 function alerts(){return 'Notification'in window&&Notification.permission==='granted'&&localStorage.alerts==='yes'}
-function label(){$('bell').textContent=alerts()?'Alerts on ✓':'Enable alerts'}
+function label(){$('bell').textContent=alerts()?'Tab alerts on ✓':'Enable tab alerts'}
 function notify(title,body){try{new Notification(title,{body,tag:'bullpen',silent:true})}catch{toast('Desktop alerts unavailable in this browser.')}}
 $('bell').onclick=async()=>{
  if(alerts()){localStorage.alerts='no';label();return}
@@ -85,7 +90,18 @@ $('bell').onclick=async()=>{
  localStorage.alerts='yes';label();notify('The Bullpen','Alerts enabled. Keep this tab open.')}
  catch{toast('Allow notifications in your desktop browser’s site settings.')}
 }
+let pickerNames=''
 function draw(){
+ const names=roster.map((_,i)=>nameFor(i))
+ if(JSON.stringify(names)!==pickerNames){
+  pickerNames=JSON.stringify(names)
+  $('picker').replaceChildren(new Option('Choose your name',''))
+  names.map((name,i)=>({name,i})).sort((a,b)=>a.name.localeCompare(b.name)).forEach(({name,i})=>{
+   const repeated=names.indexOf(name)!==names.lastIndexOf(name)
+   $('picker').add(new Option(name+(repeated?' · Desk '+(i+1):''),i))
+  })
+  if($('info').open)$('person').textContent=nameFor(inspecting)
+ }
  const calls=roster.map((name,i)=>({...current(i),i,name:nameFor(i)})).filter(c=>c.level).sort((a,b)=>b.level-a.level||b.end-a.end)
  const lead=calls[0],level=connected?lead?.level||0:3
  const mine=current(me)
@@ -97,7 +113,7 @@ function draw(){
  $('level').textContent=levels[level];document.title=levels[level]+' · The Bullpen'
  $('desc').textContent=!connected?'Room status unavailable':lead?'Until '+stamp(lead.end)+' · '+calls.length+' active call'+(calls.length===1?'':'s'):'Normal conversation is fine.'
  $('sync').textContent=connected?'ETC · Live':'Offline'
- if(connected&&previous!==null&&level>previous&&lead.i!==me&&alerts()){
+ if(connected&&previous!==null&&level>previous&&lead.i!==me&&alerts()&&!push.active()){
   const call=level===2?'an important call':'a call'
   notify(levels[level],`${lead.name} is on ${call} until ${stamp(lead.end)}.`)
  }
@@ -112,7 +128,7 @@ function draw(){
  const art=b.querySelector('.portrait')
  const key=JSON.stringify(look)
  if(art.dataset.key!==key){art.innerHTML=portrait(look);art.dataset.key=key}
- const accessory=profile.icon||role.get(name)
+ const accessory=profile.icon||role.get(roster[i])
  b.querySelector('.desk-accessory').textContent=accessory&&accessory!=='default'?accessories[accessory].split(' ')[0]:''
  b.dataset.state=connected?stateFor(i):''
  b.dataset.l=connected?c?.level||0:0;b.classList.toggle('you',i===me)
@@ -164,14 +180,12 @@ $('leave').onclick=()=>{
  if(busy)return
  delete localStorage.bullpenDesk
  me=null
+ push.deskChanged()
  $('call-note').value=''
  $('board').classList.add('joining')
  $('hint').textContent='Choose your name to manage your desk.'
  draw()
 }
-roster.map((name,i)=>({name,i})).sort((a,b)=>a.name.localeCompare(b.name)).forEach(({name,i})=>{
- $('picker').add(new Option(name,i))
-})
 $('picker').onchange=()=>{
  if($('picker').value!=='')selectDesk(Number($('picker').value))
  $('picker').value=''
@@ -199,6 +213,7 @@ async function start(){
  if(local){connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});connectDatabaseEmulator(db,'127.0.0.1',9000)}
  await auth.authStateReady()
  if(!auth.currentUser)await signInAnonymously(auth)
+ if(!local)push.start(app,db,auth.currentUser).catch(()=>{})
  let online=false,loaded=false
  onValue(ref(db,'.info/serverTimeOffset'),s=>offset=s.val()||0)
  onValue(ref(db,'.info/connected'),s=>{online=s.val();connected=online&&loaded;draw()})

@@ -86,6 +86,9 @@
           },
           "face": {
             ".validate": "newData.isString() && newData.val().matches(/^(Smile|Happy|Wink|Calm|Wow)$/)"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 32 && newData.val().matches(/.*[^ ]+.*/)"
           }
         }
       },
@@ -102,6 +105,28 @@
           "$other": {
             ".validate": "false"
           }
+        }
+      }
+    },
+    "pushKey": {
+      ".read": "auth != null"
+    },
+    "pushSubscribers": {
+      ".indexOn": "updated",
+      "$uid": {
+        ".write": "auth != null && auth.uid == $uid",
+        ".validate": "newData.hasChildren(['token','desk','updated'])",
+        "token": {
+          ".validate": "newData.isString() && newData.val().length > 30 && newData.val().length <= 4096"
+        },
+        "desk": {
+          ".validate": "newData.isString() && newData.val().matches(/^(none|s[0-9]|s1[0-9]|s2[01])$/)"
+        },
+        "updated": {
+          ".validate": "newData.isNumber() && newData.val() == now"
+        },
+        "$other": {
+          ".validate": "false"
         }
       }
     }

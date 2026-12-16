@@ -78,14 +78,17 @@ export function createEditor(accessories,role,nameFor,profileFor,save){
   e.preventDefault()
   if($('save-profile').disabled)return
   $('save-profile').disabled=true
-  try{await save({...draft});$('profile').close()}
+  const name=$('display-name').value.trim()
+  if(!name){$('save-error').textContent='Enter a name.';$('save-profile').disabled=false;return}
+  try{await save({...draft,name});$('profile').close()}
   catch{$('save-error').textContent='Could not save. Check your connection and try again.'}
   finally{$('save-profile').disabled=false}
  }
  return i=>{
   revision++
   draft={...defaults(i),icon:role.get(nameFor(i))||'default',...profileFor(i)}
-  $('profile-title').textContent=nameFor(i)+'’s character'
+  $('display-name').value=nameFor(i)
+  $('profile-title').textContent='Edit character'
   $('save-error').textContent=$('desk-photo').value=''
   $('save-profile').disabled=false
   refresh();$('profile').showModal();$('profile').scrollTop=0

@@ -1,0 +1,46 @@
+name: Activate Bullpen Web Push
+on:
+  workflow_dispatch:
+    inputs:
+      public_key:
+        description: 'Public Web Push certificate key from Firebase Cloud Messaging'
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: etcbullpen-production
+  cancel-in-progress: false
+jobs:
+  activate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Validate public key
+        env:
+          PUBLIC_KEY: ${{ inputs.public_key }}
+        run: |
+          node <<'NODE'
+          const k=process.env.PUBLIC_KEY.trim()
+          if (!/^B[A-Za-z0-9_-]{86}$/.test(k))throw Error('Expected the public Web Push certificate key')
+          require('crypto').ECDH.convertKey(Buffer.from(k,'base64url'),'prime256v1')
+          require('fs').writeFileSync('push-key.json',JSON.stringify(k))
+          NODE
+      - run: npm ci
+      - run: npm ci --prefix functions
+      - run: node push.test.cjs
+      - uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ETCBULLPEN }}
+      - name: Deploy only the notification sender
+        run: npm exec -- firebase deploy --only functions:bullpenAlerts --project etcbullpen --non-interactive
+      - name: Enable subscription controls
+        run: npm exec -- firebase database:set /pushKey push-key.json --force --project etcbullpen --non-interactive
