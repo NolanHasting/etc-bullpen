@@ -6,16 +6,27 @@
 <section id="banner" role="status"><div id="face"></div><div><h1 id="level"></h1><div id="desc"></div></div><button id="exit">Exit display</button></section>
 <div class="grid">
 <section id="map"><div class="row"><h2>Office map</h2><button id="mode">List view</button></div><div id="scroll"><div id="floor"></div></div><div id="list" hidden></div><small id="hint">Choose your name to manage your desk.</small></section>
-<aside><div id="welcome"><strong id="hello"></strong><button id="customize">Customize desk</button></div><section><div class="row"><h2>Your call</h2><small id="who"></small></div><div id="new"><p>Duration</p><div id="times"></div><label for="call-note">Call note <small>(optional · public)</small></label><textarea id="call-note" maxlength="160" rows="2" placeholder="e.g. Recording a voiceover"></textarea><button id="quiet" class="wide">Quiet voices<small>For a regular call</small></button><button id="silent" class="wide">Silence please<small>For recording or presenting</small></button></div>
+<aside><div id="welcome"><strong id="hello"></strong><button id="customize">Edit character</button></div>
+<section id="presence"><div class="row"><h2>Your status</h2><button id="edit-status">Change</button></div><div id="current-status"></div></section>
+<section id="meeting"><div class="row"><h2>Your call</h2><small id="who"></small></div><div id="new"><p>Duration</p><div id="times"></div>
+<label id="custom-time" hidden>Minutes (1–480)<input type="number" id="minutes" min="1" max="480" step="1" required inputmode="numeric" value="20"></label><label for="call-note">Call note <small>(optional · public)</small></label><textarea id="call-note" maxlength="160" rows="2" placeholder="e.g. Preparing for a deadline"></textarea><button id="quiet" class="wide">Quiet voices<small>For a regular call</small></button><button id="silent" class="wide">Silence please<small>For important calls or times you need to focus</small></button></div>
 <div id="active" hidden><p id="my"></p><button id="extra">+10 min</button> <button id="end">End my call</button><button class="wide" id="swap"></button></div></section>
 <section id="activity"><h2>Active calls</h2><div id="calls"></div></section>
 <small id="tip">Keep this tab open for alerts when the room needs to get quieter.</small><button id="leave">Switch desks</button></aside>
 </div></div></main>
-<dialog id="info"><form method="dialog"><h2 id="person"></h2><p id="details"></p><button>Close</button></form></dialog><dialog id="profile"><form id="profile-form">
+<dialog id="status-panel"><form id="status-form"><h2>Set your status</h2>
+<label for="state">Availability</label><select id="state"></select>
+<label id="status-time">Reset to working after (minutes)<input id="status-minutes" type="number" min="1" max="480" required value="30" inputmode="numeric"></label>
+<p>This only changes your desk. Use a call to ask the room for quiet.</p>
+<div class="row"><button type="button" id="cancel-status">Cancel</button><button class="primary">Save status</button></div>
+</form></dialog><dialog id="info"><form method="dialog"><h2 id="person"></h2><p id="details"></p><button>Close</button></form></dialog><dialog id="profile"><form id="profile-form">
 <h2 id="profile-title">Customize my desk</h2>
-<label for="desk-icon">Character accessory</label><select id="desk-icon"></select><div id="choices"></div>
-<label for="desk-photo">Upload a personal icon</label><input id="desk-photo" type="file" accept="image/png,image/jpeg,image/webp">
-<small>PNG, JPEG or WebP up to 5 MB. Your desk icon is visible to anyone with the link.</small>
-<label><input id="remove-photo" type="checkbox"> Remove uploaded icon</label>
+<div id="studio"><div id="preview" data-l="0" class="desk"><svg viewBox="0 -5 80 70" aria-hidden="true"><g class="portrait" stroke="#433737" stroke-width="2.3"></g></svg><div class="desk-accessory"></div></div>
+<div><label for="desk-photo">Use your own image</label><input id="desk-photo" type="file" accept="image/png,image/jpeg,image/webp">
+<small>Public · PNG, JPEG or WebP up to 5 MB</small></div></div>
+<fieldset><legend>Character</legend><div id="animals"></div></fieldset>
+<fieldset><legend>Color</legend><div id="colors"></div></fieldset>
+<fieldset><legend>Expression</legend><div id="faces"></div></fieldset>
+<fieldset><legend>Accessory</legend><div id="choices"></div></fieldset>
 <p id="save-error" role="alert"></p><div class="row"><button type="button" id="cancel-profile">Cancel</button><button class="primary" id="save-profile">Save desk</button></div>
 </form></dialog><output hidden id="toast"></output><script defer src="app.js"></script></html>

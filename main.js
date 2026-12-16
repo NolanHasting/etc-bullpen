@@ -1,3 +1,4 @@
+import {portrait,defaults,createEditor} from './avatar.js'
 import {initializeApp} from 'firebase/app'
 import {getAuth,signInAnonymously,connectAuthEmulator} from 'firebase/auth'
 import {getDatabase,ref,set,onValue,connectDatabaseEmulator,runTransaction} from 'firebase/database'
@@ -29,14 +30,33 @@ const role = new Map(Object.entries({
  web: 'Hari Jon Joshita Rachel Sai', design: 'Kayla Scarlett Ty',
  learning: 'Dom Taylor', gator: 'Jason Michael Student'
 }).flatMap(([icon,names])=>names.split(' ').map(name=>[name,icon])))
-function chooseIcon(value){
- $('desk-icon').value=value
- for(const b of $('choices').children)b.setAttribute('aria-pressed',b.value===value)
+const edit=createEditor(accessories,role,nameFor,profileFor,profile=>{
+ if(!connected)throw Error()
+ return set(ref(db,'office/profiles/s'+me),profile)
+})
+$('customize').onclick=()=>edit(me)
+let statuses={}
+const states={working:'Working',focus:'Focusing',busy:'Busy',away:'Away',lunch:'At lunch'}
+const stateFor=i=>statuses['s'+i]?.end>now()?statuses['s'+i].state:'working'
+const summary=i=>stateFor(i)==='working'?'Working':states[stateFor(i)]+' until '+stamp(statuses['s'+i].end)
+for(const [value,name] of Object.entries(states))$('state').add(new Option(name,value))
+$('state').onchange=()=>{
+ $('status-time').hidden=$('status-minutes').disabled=$('state').value==='working'
 }
-$('desk-icon').onchange=()=>{
- chooseIcon($('desk-icon').value)
- $('remove-photo').checked=true
- $('desk-photo').value=''
+$('edit-status').onclick=()=>{
+ $('state').value=stateFor(me)
+ $('status-minutes').value=30
+ $('state').onchange()
+ $('status-panel').showModal()
+}
+$('cancel-status').onclick=()=>$('status-panel').close()
+$('status-form').onsubmit=async e=>{
+ e.preventDefault()
+ const state=$('state').value
+ const value=state==='working'?null:{state,end:now()+$('status-minutes').valueAsNumber*60000}
+ $('status-panel').close()
+ try{await set(ref(db,'office/statuses/s'+me),value)}
+ catch{toast('Could not save status. Please try again.')}
 }
 function selectDesk(i){
  if(busy)return
@@ -52,64 +72,10 @@ function inspect(i) {
  if(me==null)return selectDesk(i)
  const call = current(i)
  $('person').textContent = nameFor(i)
- $('details').textContent = connected ? [text(call), call?.note].filter(Boolean).join('\n') : 'Waiting for connection'
+ $('details').textContent = connected ? [summary(i),text(call), call?.note].filter(Boolean).join('\n') : 'Waiting for connection'
  $('info').showModal()
 }
 
-for (const [value, label] of Object.entries(accessories)) {
- $('desk-icon').add(new Option(label, value))
- const b=document.createElement('button')
- b.type='button';b.value=value;b.title=label;b.setAttribute('aria-label',label)
- b.textContent=value==='default'?'✦':label.split(' ')[0]
- b.onclick=()=>{chooseIcon(value);$('remove-photo').checked=true;$('desk-photo').value=''}
- $('choices').append(b)
-}
-
-$('customize').onclick = () => {
- const profile = profileFor(me)
- $('profile-title').textContent=nameFor(me)+'’s desk'
- $('save-error').textContent=''
- chooseIcon(profile.icon || role.get(nameFor(me)) || 'default')
- $('desk-photo').value = ''
- $('remove-photo').checked = false
- $('remove-photo').disabled = !profile.photo
- $('profile').showModal()
-}
-$('cancel-profile').onclick = () => $('profile').close()
-
-async function iconImage(file) {
- if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 5_000_000) {
-  throw new Error('Choose a PNG, JPEG or WebP image under 5 MB.')
- }
- const image = await createImageBitmap(file)
- try {
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 96
-  const side = Math.min(image.width, image.height)
-  canvas.getContext('2d').drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, 96, 96)
-  return canvas.toDataURL('image/jpeg', 0.82)
- } finally {
-  image.close()
- }
-}
-
-$('profile-form').onsubmit = async event => {
- event.preventDefault()
- if(!connected)return $('save-error').textContent='Reconnect to save your desk.'
- $('save-profile').disabled = true
- try {
-  const file = $('desk-photo').files[0]
-  const photo = file ? await iconImage(file) : $('remove-photo').checked ? '' : profileFor(me).photo
-  const profile = {icon: $('desk-icon').value}
-  if (photo) profile.photo = photo
-  await set(ref(db, 'office/profiles/s' + me), profile)
-  $('profile').close()
- } catch (error) {
-  $('save-error').textContent=error.message?.startsWith('Choose')?error.message:'Could not save the desk. Check the image and connection.'
- } finally {
-  $('save-profile').disabled = false
- }
-}
 function alerts(){return 'Notification'in window&&Notification.permission==='granted'&&localStorage.alerts==='yes'}
 function label(){$('bell').textContent=alerts()?'Alerts on ✓':'Enable alerts'}
 function notify(title,body){try{new Notification(title,{body,tag:'bullpen',silent:true})}catch{toast('Desktop alerts unavailable in this browser.')}}
@@ -139,40 +105,42 @@ function draw(){
  desks.forEach((b,i)=>{
  let c=current(i),name=nameFor(i)
  const profile=profileFor(i)
- const icon=b.querySelector('.desk-accessory')
- const accessory=accessories[profile.icon || role.get(name.split(' ')[0])]
- const photo=/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(profile.photo || '') ? profile.photo : ''
- if (icon.dataset.value !== (photo || accessory || '')) {
-  icon.dataset.value=photo || accessory || ''
-  icon.replaceChildren()
-  if(photo){const image=new Image();image.alt='';image.src=photo;icon.append(image)}
-  else if(accessory && profile.icon !== 'default')icon.textContent=accessory.split(' ')[0]
- }
+ const look={...defaults(i),...profile}
+ const art=b.querySelector('.portrait')
+ const key=JSON.stringify(look)
+ if(art.dataset.key!==key){art.innerHTML=portrait(look);art.dataset.key=key}
+ const accessory=profile.icon||role.get(name)
+ b.querySelector('.desk-accessory').textContent=accessory&&accessory!=='default'?accessories[accessory].split(' ')[0]:''
+ b.dataset.state=connected?stateFor(i):''
  b.dataset.l=connected?c?.level||0:0;b.classList.toggle('you',i===me)
  b.lastChild.textContent=name
 
- b.title=name+' · '+(connected?text(c):'Unknown');b.setAttribute('aria-label',b.title)
+ b.title=name+' · '+(connected?(c?text(c):summary(i)):'Unknown');b.setAttribute('aria-label',b.title)
  $('list').children[i].textContent=b.title
  })
  if(me==null)return
  $('hello').textContent='Hello, '+nameFor(me)+'!'
+ $('current-status').textContent=connected?(mine?'On a call · '+text(mine)+' · '+summary(me):summary(me)):'Offline'
+ $('edit-status').disabled=!connected
  $('who').textContent='Desk '+(me+1)
  $('new').hidden=!!mine;$('active').hidden=!mine
  $('my').textContent=[text(mine),mine?.note].filter(Boolean).join('\n');$('swap').textContent=mine?.level===1?'Switch to silence':'Switch to quiet voices'
  for(let id of ['quiet','silent','swap','extra','end'])$(id).disabled=busy||!connected
- $('extra').disabled||=mine?.end>now()+6600000
+ $('extra').disabled||=mine?.end>now()+28200000
 }
 async function change(op){
  if(busy||!connected||me==null)return
+ if(typeof op==='number'&&duration===null&&!$('minutes').reportValidity())return
+ const minutes=duration??$('minutes').valueAsNumber
  busy=true;draw()
  const key='s'+me
  const note=$('call-note').value.trim()
  const update=c=>{
- if(typeof op==='number')return {level:op,end:now()+duration*60000,...(note ? {note} : {})}
+ if(typeof op==='number')return {level:op,end:now()+minutes*60000,...(note ? {note} : {})}
  if(!c||c.end<=now())return
  if(op==='end')return null
  if(op==='swap')return {...c,level:3-c.level}
- if(c.end<=now()+6600000)return {...c,end:c.end+600000}
+ if(c.end<=now()+28200000)return {...c,end:c.end+600000}
  }
  try{
  if(!(await runTransaction(ref(db,'office/calls/'+key),update,{applyLocally:false})).committed)toast('Request changed. Check the current time.')
@@ -182,9 +150,9 @@ async function change(op){
 }
 for(let id of ['extra','swap','end'])$(id).onclick=()=>change(id)
 $('quiet').onclick=()=>change(1);$('silent').onclick=()=>change(2)
-for(let m of [15,30,45,60]){
- const btn=document.createElement('button');btn.textContent=m+' min';btn.setAttribute('aria-pressed',duration===m)
- btn.onclick=()=>{duration=m;for(let b of $('times').children)b.setAttribute('aria-pressed',b===btn)}
+for(let m of [15,30,45,60,null]){
+ const btn=document.createElement('button');btn.textContent=m?m+' min':'Custom';btn.setAttribute('aria-pressed',duration===m)
+ btn.onclick=()=>{duration=m;$('custom-time').hidden=m!==null;if(m===null)$('minutes').focus();for(let b of $('times').children)b.setAttribute('aria-pressed',b===btn)}
  $('times').append(btn)
 }
 $('mode').onclick=()=>{$('scroll').hidden=!$('scroll').hidden;$('list').hidden=!$('scroll').hidden;$('mode').textContent=$('list').hidden?'List view':'Map view'}
@@ -217,7 +185,7 @@ if(/^([0-9]|1[0-9]|2[01])$/.test(localStorage.bullpenDesk))selectDesk(Number(loc
 else draw()
 let signature=''
 function tick(){
- const key=JSON.stringify(Object.values(data).map(c=>c&&Math.max(0,Math.ceil((c.end-now())/60000))))
+ const key=JSON.stringify([...Object.values(data),...Object.values(statuses)].map(c=>c&&Math.max(0,Math.ceil((c.end-now())/60000))))
  if(signature!==key){draw();signature=key}
 }
 setInterval(tick,1000)
@@ -240,6 +208,7 @@ async function start(){
  onValue(ref(db,'office'),s=>{
   const room=s.val()||{}
   profiles=room.profiles||{}
+  statuses=room.statuses||{}
   data=room.calls||{}
   loaded=true
   connected=online

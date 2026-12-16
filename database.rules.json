@@ -50,7 +50,7 @@
       "calls": {
         "$desk": {
           ".write": "auth != null && $desk.matches(/^s([0-9]|1[0-9]|2[01])$/)",
-          ".validate": "newData.hasChildren(['level','end']) && newData.child('end').isNumber() && newData.child('end').val() > now && newData.child('end').val() <= now + 7250000",
+          ".validate": "newData.hasChildren(['level','end']) && newData.child('end').isNumber() && newData.child('end').val() > now && newData.child('end').val() <= now + 28850000",
           "level": {
             ".validate": "newData.val() == 1 || newData.val() == 2"
           },
@@ -74,6 +74,30 @@
           },
           "photo": {
             ".validate": "newData.isString() && newData.val().length <= 30000 && newData.val().beginsWith('data:image/jpeg;base64,')"
+          },
+          "$other": {
+            ".validate": "false"
+          },
+          "animal": {
+            ".validate": "newData.isString() && newData.val().matches(/^(Bunny|Bear|Cat|Frog|Pup|Fox)$/)"
+          },
+          "color": {
+            ".validate": "newData.isString() && newData.val().matches(/^(Peach|Lilac|Rose|Mint|Honey|Sky|Cream|Cocoa)$/)"
+          },
+          "face": {
+            ".validate": "newData.isString() && newData.val().matches(/^(Smile|Happy|Wink|Calm|Wow)$/)"
+          }
+        }
+      },
+      "statuses": {
+        "$desk": {
+          ".write": "auth != null && $desk.matches(/^s([0-9]|1[0-9]|2[01])$/)",
+          ".validate": "newData.hasChildren(['state','end']) && newData.child('end').isNumber() && newData.child('end').val() > now && newData.child('end').val() <= now + 28850000",
+          "state": {
+            ".validate": "newData.isString() && newData.val().matches(/^(focus|busy|away|lunch)$/)"
+          },
+          "end": {
+            ".validate": "true"
           },
           "$other": {
             ".validate": "false"

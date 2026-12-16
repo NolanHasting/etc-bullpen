@@ -29,7 +29,7 @@ nav button{color:#0021a5}
 #details,#my{white-space:pre-wrap;overflow-wrap:anywhere}
 label{display:block;font-weight:600;margin:12px 0 5px}
 textarea,input,select{font:inherit}
-textarea,#desk-icon{width:100%;padding:8px;border:1px solid #abbcd4;border-radius:8px}
+textarea,#minutes,#state,#status-minutes{width:100%;padding:8px;border:1px solid #abbcd4;border-radius:8px}
 #profile{max-width:min(440px,92vw)}
 #profile small{display:block;margin:6px 0}
 .desk-accessory{position:absolute;right:4%;top:29%;font-size:2.1cqw;pointer-events:none}
@@ -45,7 +45,7 @@ textarea,#desk-icon{width:100%;padding:8px;border:1px solid #abbcd4;border-radiu
 #gate p{margin:5px 0 0}
 #picker,.primary{background:#0021a5;color:white;border:0}
 #picker{padding:14px;border-radius:12px;cursor:pointer}
-#info,#profile{width:min(420px,92vw);max-height:90dvh;overflow:auto}
+#info,#profile,#status-panel{width:min(420px,92vw);max-height:90dvh;overflow:auto}
 
 #save-error{color:#a12d19}
 #choices{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
@@ -57,23 +57,18 @@ textarea,#desk-icon{width:100%;padding:8px;border:1px solid #abbcd4;border-radiu
 #calls small{display:block;margin-top:5px;font-weight:400}
 #calls button,#info,#list button,aside{overflow-wrap:anywhere;min-width:0}
 #map{min-width:0}
-.desk .eyes,.desk .smile,.sound path,.record{transform-box:fill-box;transform-origin:center}
+.desk .eyes,.desk .smile,.sound path,.muted{transform-box:fill-box;transform-origin:center}
 .desk .eyes{animation:blink 5.3s var(--delay) infinite}
-.desk[data-l="0"] .head{animation:focus 4s ease-in-out var(--delay) infinite;transform-origin:40px 56px}
-.desk[data-l="0"] .paw{animation:tap .54s ease-in-out var(--delay) infinite alternate}
-.desk[data-l="0"] .right{animation-direction:alternate-reverse}
+.desk[data-l="0"] .head{animation:focus 7s ease-in-out var(--delay) infinite;transform-origin:40px 56px}
 .cursor{animation:pulse .95s steps(2) var(--delay) infinite}
-.desk:not([data-l="0"]) .work,.desk:not([data-l="1"]) .sound,.desk:not([data-l="2"]) .record{display:none}
+.desk:not([data-l="0"]) .work,.desk:not([data-l="1"]) .sound,.desk:not([data-l="2"]) .muted{display:none}
 .desk[data-l="1"] .smile{animation:talk .55s infinite alternate}
 .desk[data-l="1"] .sound path{animation:talk .72s ease-in-out infinite alternate}
-.desk[data-l="2"] .record{animation:pulse 1.35s infinite}
+.desk[data-l="2"] .muted{animation:pulse 1.35s infinite}
 .desk[data-l="2"] .head{animation:none}
-.desk:hover .right,.desk:focus-visible .right{animation:wave .32s ease-in-out infinite alternate}
 @keyframes blink{0%,93%,97%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
-@keyframes focus{0%,100%{transform:translateY(0)}40%{transform:translateY(2px) rotate(-4deg)}75%{transform:rotate(3deg)}}
-@keyframes tap{to{transform:translateY(-5px)}}
+@keyframes focus{0%,100%{transform:translateY(0)}40%{transform:translateY(2px) rotate(-1deg)}75%{transform:rotate(1deg)}}
 @keyframes talk{to{transform:scaleY(.23)}}
-@keyframes wave{from{transform:translate(0,-19px)}to{transform:translate(6px,-26px)}}
 @keyframes pulse{50%{opacity:.4}}
 @media(max-width:1140px){#welcome{grid-column:1/-1}}
 @media(max-width:690px){#gate{align-items:stretch;flex-direction:column;padding:18px}aside section:first-of-type{grid-row:2}aside section:nth-of-type(2){grid-row:4}#map{grid-row:3}.joining #map{grid-row:1}#welcome{grid-row:1}.grid{grid-template-columns:minmax(0,1fr)}}
@@ -81,3 +76,37 @@ textarea,#desk-icon{width:100%;padding:8px;border:1px solid #abbcd4;border-radiu
 .desk-accessory{right:-2%;top:22%;filter:drop-shadow(0 1px 1px white)}
 #choices button[aria-pressed=true]{background:#e4efff;border:2px solid #0021a5}
 #board.joining .desk span{font-size:clamp(11px,1.48cqw,15px)}
+#studio{display:flex;align-items:center;gap:14px;padding:10px 14px;border-radius:16px;margin-top:12px;background:#eff6ff}
+#studio>div:last-child{min-width:0}
+#studio label{margin-top:0}
+#studio input{font-size:13px;max-width:100%}
+#preview{position:relative;width:92px;height:88px;flex:none;--delay:0s}
+#preview .desk-accessory{font-size:22px;top:45%}
+#profile{width:min(470px,95vw);max-width:none}
+#profile fieldset{border:0;padding:0;margin:12px 0;min-width:0}
+#profile legend{font-size:14px;font-weight:700;margin-bottom:5px}
+#profile fieldset>div{display:grid;gap:5px}
+#animals{grid-template-columns:repeat(6,1fr)}
+#colors{grid-template-columns:repeat(8,1fr)}
+#faces{grid-template-columns:repeat(5,1fr)}
+#profile fieldset button{padding:5px 1px;font-size:12px;min-width:0}
+#profile #choices button{font-size:20px}
+#animals svg{width:85%;display:block;margin:auto}
+#colors i{display:block;margin:auto;border-radius:50%;width:23px;height:23px;box-shadow:inset 0 0 0 1px #1232}
+#profile [aria-pressed=true]{box-shadow:inset 0 0 0 1px #0021a5;background:#e6efff;color:#00215a;border:1px solid #0021a5}
+#current-status{font-weight:600;color:#145d92;margin-top:6px;font-size:15px}
+#presence{padding-block:14px}
+#times button{font-size:12px;min-height:40px}
+#times button:last-child{flex:1.28}
+#custom-time,#status-time{font-size:14px}
+#minutes,#status-minutes{margin-top:5px}
+.desk[data-state]:not([data-state=""]):not([data-state=working])[data-l="0"]:after{position:absolute;top:1%;left:0;font:700 1.2cqw system-ui;border:1px solid white;border-radius:7px;padding:1px 4px;color:white;background:#6842aa;content:"Focus"}
+.desk[data-state=busy][data-l="0"]:after{content:"Busy"!important;background:#ab3555!important}
+.desk[data-state=away][data-l="0"]:after{content:"Away"!important;background:#445775!important}
+.desk[data-state=lunch][data-l="0"]:after{content:"Lunch"!important;background:#995211!important}
+.desk:is([data-state=away],[data-state=lunch])[data-l="0"] svg{opacity:.6}
+.desk:is([data-state=away],[data-state=lunch])[data-l="0"] *{animation:none}
+.lines{stroke-dasharray:41;animation:typing 5s var(--delay) steps(9) infinite}
+@keyframes typing{0%,100%{stroke-dashoffset:32}60%,90%{stroke-dashoffset:0}}
+@media(min-width:691px) and (max-width:1140px){#presence{grid-column:1/-1}}
+@media(max-width:690px){#presence{grid-row:2}#meeting{grid-row:3}#board:not(.joining) #map{grid-row:4}#activity{grid-row:5}#profile{padding:14px}#profile fieldset button{font-size:11px}}
