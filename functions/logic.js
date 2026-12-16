@@ -1,6 +1,6 @@
 const roster=require('./roster.json')
 function leader(calls,now){
- return Object.entries(calls||{}).filter(([id,c])=>roster[Number(id.slice(1))]&&c?.end>now)
+ return Object.entries(calls||{}).filter(([id,c])=>/^s([0-9]|1[0-9]|2[01])$/.test(id)&&roster[Number(id.slice(1))]&&c?.end>now)
   .map(([id,c])=>({...c,id,name:roster[Number(id.slice(1))]}))
   .sort((a,b)=>b.level-a.level||b.end-a.end||Number(a.id.slice(1))-Number(b.id.slice(1)))[0]
 }
@@ -20,3 +20,4 @@ function outgoing(call,subscriptions,now){
  return [...messages.values()]
 }
 module.exports={leader,escalation,outgoing}
+

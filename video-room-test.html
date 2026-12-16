@@ -1,0 +1,660 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>The Bullpen</title><link rel="icon" id="fav" href="data:,"><style>*{box-sizing:border-box}body{margin:0;font:16px/1.48 ui-rounded,"Avenir Next",system-ui,sans-serif;background:#f3f7fb;color:#172f4b}
+nav,main{width:min(1240px,94%);margin:auto}header{background:white;border-bottom:1px solid #dae4ef}nav,.row,#banner{display:flex;gap:12px;align-items:center}nav{min-height:74px}nav strong{font-size:22px;letter-spacing:-1px;margin-right:auto}b{color:#117baf;letter-spacing:1px;margin-right:7px}#sync,small,p{color:#49607a;font-size:14px}section,dialog{background:white;border-radius:22px;border:1px solid #dbe5ed;padding:22px;box-shadow:0 4px 0 #132a4607;color:inherit}
+button{font:600 14px system-ui;padding:11px 14px;border-radius:12px;border:1px solid #d5e0ed;color:#214568;background:white;cursor:pointer}
+button:hover{filter:brightness(.95);transform:translateY(-1px)}button:focus-visible{outline:3px solid #1772dd;outline-offset:2px}button:disabled{opacity:.56;cursor:default}
+h1,h2{letter-spacing:-.045em;margin:0;line-height:1.25}h1{font-size:clamp(32px,4vw,48px)}h2{font-size:21px}.row{justify-content:space-between}main{padding:24px 0}
+#gate{text-align:center;margin:8vh auto;max-width:440px;padding:38px 20px}.mascot{font-size:76px}
+#banner{background:var(--bg);color:var(--ink);border-color:var(--edge);gap:24px;padding:24px 30px;margin-bottom:22px;position:relative;overflow:hidden}
+#banner:after{content:"";position:absolute;right:2%;width:34%;height:100%;background:repeating-linear-gradient(90deg,var(--ink) 0 5px,transparent 5px 12px);opacity:.18;clip-path:polygon(0 50%,15% 30%,28% 48%,45% 8%,60% 45%,77% 20%,100% 50%,77% 80%,60% 55%,45% 92%,28% 52%,15% 70%)}
+#face svg{width:100px;display:block}.grid{display:grid;grid-template-columns:minmax(0,1fr) 333px;gap:20px;align-items:start}
+aside{display:grid;gap:16px}#times{display:flex;gap:5px}#times button{padding:10px 0;flex:1}#end,[aria-pressed=true]{background:#145d92;color:white;border-color:#145d92}
+.wide{display:block;width:100%;margin-top:13px;text-align:left;font-size:17px;padding:15px 18px}
+.wide small{display:block;font-weight:500;margin-top:3px;color:inherit}#quiet{background:#fff1c6;color:#794000;border-color:#efcd74}#silent{background:#ffe5e7;color:#952533;border-color:#f7b4ba}#who{color:#126396}
+#scroll{overflow:auto;margin:14px 0;border-radius:15px;background:#e5f0fa}#floor{position:relative;min-width:740px;aspect-ratio:1060/565;container-type:inline-size}#floor>svg{position:absolute;width:100%;height:100%}
+.desk{position:absolute;background:transparent;border:none;padding:0;width:7.75%;height:26%;display:flex;flex-direction:column;align-items:center;justify-content:center;font:bold 1.72cqw system-ui;gap:2px}
+.desk svg{width:94%;overflow:visible}.desk span{background:white;padding:.1em .42em;border-radius:.6em;box-shadow:0 2px 3px #516a7e30;color:#243e56}
+.desk.you span{background:#164e85;color:white}.desk:hover svg,.desk:focus svg{transform:translateY(-4px)}.desk[data-l="1"] span{background:#ffcf55;color:#4b3200}.desk[data-l="2"] span{background:#be263c;color:white}
+.desk:not([data-l="0"]) .head{animation:bob 1.65s ease-in-out infinite}.desk[data-l="0"] .phones{display:none}
+@keyframes bob{50%{transform:translateY(-3px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#calls button{display:flex;justify-content:space-between;width:100%;border:none;border-radius:0;border-bottom:1px solid #e3ebf2;padding:14px 0}#tip{padding:0 5px}#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#142f4b;color:white;padding:14px 20px;border-radius:14px;z-index:5}dialog::backdrop{background:#142f4b66}
+#exit,.wall header,.wall .grid,.wall #banner:after,[hidden]{display:none!important}.wall #banner{position:fixed;inset:0;flex-direction:column;justify-content:center;text-align:center;margin:0;border-radius:0;font-size:3vw}.wall h1{font-size:10vw}.wall #exit{display:block!important;position:absolute;top:18px;right:18px}
+@media(max-width:1140px){.grid{grid-template-columns:1fr}aside{grid-row:1;grid-template-columns:1fr 1fr}#banner:after{display:none}}
+@media(max-width:690px){nav{flex-wrap:wrap;padding:12px 0;gap:8px}nav strong{font-size:18px}#sync{font-size:13px}nav button{padding:8px}aside{display:contents}aside section:first-child{grid-row:1}aside section:nth-child(2){grid-row:3}#map{grid-row:2}#banner{gap:12px;padding:16px;font-size:14px}#face svg{width:65px}section{padding:16px}#toast{width:90%}#map{min-width:0}}
+header{background:#0021a5;border-bottom:4px solid #fa4616;color:white}
+nav button{color:#0021a5}
+#sync{color:white}
+.etc-brand{display:flex;align-items:center;margin-right:10px}
+.etc-brand img{display:block;width:155px;height:auto}
+#end,[aria-pressed=true]{background:#0021a5;border-color:#0021a5}
+#details,#my{white-space:pre-wrap;overflow-wrap:anywhere}
+label{display:block;font-weight:600;margin:12px 0 5px}
+textarea,input,select{font:inherit}
+textarea,#minutes,#state,#status-minutes{width:100%;padding:8px;border:1px solid #abbcd4;border-radius:8px}
+#profile{max-width:min(440px,92vw)}
+#profile small{display:block;margin:6px 0}
+.desk-accessory{position:absolute;right:4%;top:29%;font-size:2.1cqw;pointer-events:none}
+.desk-accessory img{display:block;width:2.65cqw;height:2.65cqw;object-fit:cover;border:2px solid white;border-radius:50%}
+.desk span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:690px){.etc-brand img{width:112px}.etc-brand{margin-right:0}}
+.joining aside>*:not(#activity){display:none}
+.joining .grid{grid-template-columns:minmax(0,1fr)}.joining aside{grid-row:auto;display:contents}.joining #activity{grid-row:auto}
+#board:not(.joining) #gate{display:none}
+#gate{display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left;margin:0 0 20px;max-width:none;padding:22px 28px;background:#e4efff;color:#00245d}
+#gate small{font-weight:800;letter-spacing:.12em;color:#0021a5}
+#gate h2{font-size:clamp(28px,3vw,40px)}
+#gate p{margin:5px 0 0}
+#picker,.primary{background:#0021a5;color:white;border:0}
+#picker{padding:14px;border-radius:12px;cursor:pointer}
+#info,#profile,#status-panel{width:min(420px,92vw);max-height:90dvh;overflow:auto}
+
+#save-error{color:#a12d19}
+#choices{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+#choices button{font-size:21px;padding:6px}
+#welcome{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#hello{font-size:21px;letter-spacing:-.04em;color:#0021a5;overflow-wrap:anywhere}
+#customize{padding:9px 12px;white-space:nowrap}
+#calls button{display:block;text-align:left}
+#calls small{display:block;margin-top:5px;font-weight:400}
+#calls button,#info,aside{overflow-wrap:anywhere;min-width:0}
+#map{min-width:0}
+.desk .eyes,.desk .smile,.sound path,.muted{transform-box:fill-box;transform-origin:center}
+.desk .eyes{animation:blink 5.3s var(--delay) infinite}
+.desk[data-l="0"] .head{animation:focus 7s ease-in-out var(--delay) infinite;transform-origin:40px 56px}
+.cursor{animation:pulse .95s steps(2) var(--delay) infinite}
+.desk:not([data-l="0"]) .work,.desk:not([data-l="1"]) .sound,.desk:not([data-l="2"]) .muted{display:none}
+.desk[data-l="1"] .smile{animation:talk .55s infinite alternate}
+.desk[data-l="1"] .sound path{animation:talk .72s ease-in-out infinite alternate}
+.desk[data-l="2"] .muted{animation:pulse 1.35s infinite}
+.desk[data-l="2"] .head{animation:none}
+@keyframes blink{0%,93%,97%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+@keyframes focus{0%,100%{transform:translateY(0)}40%{transform:translateY(2px) rotate(-1deg)}75%{transform:rotate(1deg)}}
+@keyframes talk{to{transform:scaleY(.23)}}
+@keyframes pulse{50%{opacity:.4}}
+@media(max-width:1140px){#welcome{grid-column:1/-1}}
+@media(max-width:690px){#gate{align-items:stretch;flex-direction:column;padding:18px}aside section:first-of-type{grid-row:2}aside section:nth-of-type(2){grid-row:4}#map{grid-row:3}.joining #map{grid-row:1}#welcome{grid-row:1}.grid{grid-template-columns:minmax(0,1fr)}}
+.desk span{font-size:1.48cqw;padding:.16em .3em}
+.desk-accessory{right:-2%;top:22%;filter:drop-shadow(0 1px 1px white)}
+#choices button[aria-pressed=true]{background:#e4efff;border:2px solid #0021a5}
+#board.joining .desk span{font-size:clamp(11px,1.48cqw,15px)}
+#studio{display:flex;align-items:center;gap:14px;padding:10px 14px;border-radius:16px;margin-top:12px;background:#eff6ff}
+#studio>div:last-child{min-width:0}
+#studio label{margin-top:0}
+#studio input{font-size:13px;max-width:100%}
+#preview{position:relative;width:92px;height:88px;flex:none;--delay:0s}
+#preview .desk-accessory{font-size:22px;top:45%}
+#profile{width:min(470px,95vw);max-width:none}
+#profile fieldset{border:0;padding:0;margin:12px 0;min-width:0}
+#profile legend{font-size:14px;font-weight:700;margin-bottom:5px}
+#profile fieldset>div{display:grid;gap:5px}
+#animals{grid-template-columns:repeat(6,1fr)}
+#colors{grid-template-columns:repeat(8,1fr)}
+#faces{grid-template-columns:repeat(5,1fr)}
+#profile fieldset button{padding:5px 1px;font-size:12px;min-width:0}
+#profile #choices button{font-size:20px}
+#animals svg{width:85%;display:block;margin:auto}
+#colors i{display:block;margin:auto;border-radius:50%;width:23px;height:23px;box-shadow:inset 0 0 0 1px #1232}
+#profile [aria-pressed=true]{box-shadow:inset 0 0 0 1px #0021a5;background:#e6efff;color:#00215a;border:1px solid #0021a5}
+#current-status{font-weight:600;color:#145d92;margin-top:6px;font-size:15px}
+#presence{padding-block:14px}
+#times button{font-size:12px;min-height:40px}
+#times button:last-child{flex:1.28}
+#custom-time,#status-time{font-size:14px}
+#minutes,#status-minutes{margin-top:5px}
+.desk[data-state]:not([data-state=""]):not([data-state=working])[data-l="0"]:after{position:absolute;top:1%;left:0;font:700 1.2cqw system-ui;border:1px solid white;border-radius:7px;padding:1px 4px;color:white;background:#6842aa;content:"Focus"}
+.desk[data-state=busy][data-l="0"]:after{content:"Busy"!important;background:#ab3555!important}
+.desk[data-state=away][data-l="0"]:after{content:"Away"!important;background:#445775!important}
+.desk[data-state=lunch][data-l="0"]:after{content:"Lunch"!important;background:#995211!important}
+.desk:is([data-state=away],[data-state=lunch])[data-l="0"] svg{opacity:.6}
+.desk:is([data-state=away],[data-state=lunch])[data-l="0"] *{animation:none}
+.lines{stroke-dasharray:41;animation:typing 5s var(--delay) steps(9) infinite}
+@keyframes typing{0%,100%{stroke-dashoffset:32}60%,90%{stroke-dashoffset:0}}
+@media(min-width:691px) and (max-width:1140px){#presence{grid-column:1/-1}}
+@media(max-width:690px){#presence{grid-row:2}#meeting{grid-row:3}#board:not(.joining) #map{grid-row:4}#activity{grid-row:5}#profile{padding:14px}#profile fieldset button{font-size:11px}}
+
+#display-name{width:100%;padding:8px;border:1px solid #abbcd4;border-radius:8px}
+#profile-title,#person{overflow-wrap:anywhere}
+#picker{max-width:100%;min-width:0;text-overflow:ellipsis}
+#floor .desk span{max-width:100%;overflow-wrap:anywhere;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.12}
+#floor .desk svg{flex-shrink:0}
+#floor .desk span{flex-shrink:0}
+
+.video-title{margin:22px 0 12px;padding-top:18px;border-top:1px solid #d6dee5;flex-wrap:wrap}
+#availability{font-size:14px;color:#72462b}
+#video-scroll{overflow:auto;border-radius:15px;background:#412e34}
+#library{position:relative;min-width:660px;aspect-ratio:1060/565;container-type:inline-size}
+#library>svg{position:absolute;width:100%;height:100%}
+#library .desk{width:10%;margin-left:-1.12%;font-size:1.8cqw}
+#library .desk svg{width:76%;flex-shrink:0}
+#library .desk span{flex-shrink:0}
+#room-table{position:absolute;left:41%;top:63%;width:18%;height:11%;border:2px solid #f3c780;background:#483025;color:#fff4d6;font-size:1.85cqw;padding:0}
+#room-table[data-busy=true]{background:#952d42}
+#room-table:hover,#room-table:focus-visible{outline:3px solid white}
+#booking{max-width:min(360px,92vw)}
+#booking input{display:block;width:100%;margin:10px 0 18px}
+.viewport{overflow:hidden;margin:14px 0;border-radius:15px}
+#panels{display:flex;transition:transform .38s cubic-bezier(.22,.8,.28,1)}
+#panels.video{transform:translateX(-100%)}
+#panels>div{flex:0 0 100%;min-width:0;margin:0;align-self:flex-start}
+#video-scroll{align-self:stretch!important}
+#library{min-width:740px}
+#availability{margin-right:12px}
+.room-nav{gap:8px;flex-wrap:wrap}
+#toggle-room{margin-left:auto;display:flex;align-items:center;gap:9px;background:#e6f1fa;color:#174067;font-weight:700}
+#direction{font-size:22px;line-height:1}
+#toggle-room.signal{background:#ffdb93;color:#6b2935;border-color:#ef956b}
+.signal #direction{color:#b0274b;animation:nudge 1.1s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(4px) translateY(-3px)}}
+#floor .desk.long-name span{display:block;white-space:nowrap;max-width:none;font-size:1.43cqw;padding-inline:.22em}
+@media(prefers-reduced-motion:reduce){#panels{transition:none}.signal #direction{animation:none}}
+</style>
+<header><nav><a class="etc-brand" href="https://education.ufl.edu/etc/"><img hidden alt="E-Learning, Technology and Communications"></a><strong>The Bullpen</strong><span id="sync">ETC</span><button id="push">Enable closed tab alerts</button><button id="wall" hidden>Room display</button></nav></header>
+<main><p>Test mode · Changes stay on this page and reset on reload.</p>
+<div id="board" class="joining">
+<section id="gate"><div><small>ETC · BETTER TOGETHER</small><h2>Which desk is yours?</h2><p>Tap your character or choose your name. We’ll remember it on this device.</p></div><select aria-label="Choose your name" id="picker"><option value="">Choose your name</option></select></section>
+<section id="banner" role="status"><div id="face"></div><div><h1 id="level"></h1><div id="desc"></div></div><button id="exit">Exit display</button></section>
+<div class="grid">
+<section id="map"><div class="row room-nav"><h2 id="room-name">The Bullpen</h2>
+<button id="toggle-room" aria-controls="panels" aria-expanded="false"><span id="destination">Video Room</span> <span id="direction" aria-hidden="true">→</span></button></div>
+<div class="viewport"><div id="panels">
+<div id="scroll"><div id="floor"></div></div>
+<div id="video-scroll" inert><div id="library"></div></div>
+</div></div>
+<strong id="availability" role="status" hidden></strong>
+<small id="hint">Choose your name to manage your desk.</small></section>
+<aside><div id="welcome"><strong id="hello"></strong><button id="customize">Edit character</button></div>
+<section id="presence"><div class="row"><h2>Your status</h2><button id="edit-status">Change</button></div><div id="current-status"></div></section>
+<section id="meeting"><div class="row"><h2>Your call</h2><small id="who"></small></div><div id="new"><p>Duration</p><div id="times"></div>
+<label id="custom-time" hidden>Minutes (1–480)<input type="number" id="minutes" min="1" max="480" step="1" required inputmode="numeric" value="20"></label><label for="call-note">Call note <small>(optional · public)</small></label><textarea id="call-note" maxlength="160" rows="2" placeholder="e.g. Preparing for a deadline"></textarea><button id="quiet" class="wide">Quiet voices<small>For a regular call</small></button><button id="silent" class="wide">Silence please<small>For important calls</small></button></div>
+<div id="active" hidden><p id="my"></p><button id="extra">+10 min</button> <button id="end">End my call</button><button class="wide" id="swap"></button></div></section>
+<section id="activity"><h2>Active calls</h2><div id="calls"></div></section>
+<small id="tip">Use the header button for closed tab alerts.</small><button id="bell" hidden>Enable open-tab alerts only</button><button id="leave">Switch desks</button></aside>
+</div></div></main>
+<dialog id="status-panel"><form id="status-form"><h2>Set your status</h2>
+<label for="state">Availability</label><select id="state"></select>
+<label id="status-time">Reset to working after (minutes)<input id="status-minutes" type="number" min="1" max="480" required value="30" inputmode="numeric"></label>
+<p>This only changes your desk on the map.</p>
+<div class="row"><button type="button" id="cancel-status">Cancel</button><button class="primary">Save status</button></div>
+</form></dialog><dialog id="info"><form method="dialog"><h2 id="person"></h2><p id="details"></p><button>Close</button></form></dialog><dialog id="profile"><form id="profile-form">
+<h2 id="profile-title">Customize my desk</h2>
+<label for="display-name">Desk name</label>
+<input id="display-name" maxlength="32" required autocomplete="off" placeholder="Your name">
+<div id="studio"><div id="preview" data-l="0" class="desk"><svg viewBox="0 -5 80 70" aria-hidden="true"><g class="portrait" stroke="#433737" stroke-width="2.3"></g></svg><div class="desk-accessory"></div></div>
+<div><label for="desk-photo">Use your own image</label><input id="desk-photo" type="file" accept="image/png,image/jpeg,image/webp">
+<small>Public · PNG, JPEG or WebP up to 5 MB</small></div></div>
+<fieldset><legend>Character</legend><div id="animals"></div></fieldset>
+<fieldset><legend>Color</legend><div id="colors"></div></fieldset>
+<fieldset><legend>Expression</legend><div id="faces"></div></fieldset>
+<fieldset><legend>Accessory</legend><div id="choices"></div></fieldset>
+<p id="save-error" role="alert"></p><div class="row"><button type="button" id="cancel-profile">Cancel</button><button class="primary" id="save-profile">Save desk</button></div>
+</form></dialog><dialog id="booking"><form id="booking-form">
+<h2>Video Room</h2><p id="booking-description"></p>
+<label id="length-label">Meeting length in minutes
+<input type="number" id="length-input" required min="1" max="480" value="30"></label>
+<div class="row"><button type="button" id="cancel-booking">Cancel</button><button id="save-booking">Start meeting</button></div>
+</form></dialog><output hidden id="toast"></output><script type="module">const positions=[[14,390],[98,390],[142,207],[210,390],[341,390],[425,390],[546,390],[630,390],[747,390],[831,390],...[0,1,2,3,4,5,6,7,8,9].map(i=>[117+i*82,57]),[959,227],[959,387]]
+const plant=(x,y)=>`<g transform="translate(${x} ${y})"><path fill="#b96345" d="M-11 0h22l-3 16H-8Z"/><path fill="#439871" d="M0 2Q-19 1-18-16Q-4-16 0 2Q-8-17 2-27Q12-15 0 2Q5-20 19-14Q17 1 0 2"/></g>`
+const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
+function office(el,open){
+el.innerHTML=`<svg aria-hidden="true" viewBox="0 0 1060 565">
+<defs><linearGradient id="m" x2="1" y2="1"><stop stop-color="#225484"/><stop offset=".45" stop-color="#0ba7bc"/><stop offset="1" stop-color="#ea8a82"/></linearGradient><pattern id="carpet" width="20" height="20" patternUnits="userSpaceOnUse"><path stroke="#9c9187" opacity=".1" d="M0 0v20M10 0v20"/></pattern></defs>
+<rect x="9" y="10" width="1042" height="543" rx="19" fill="#dfd7cb" stroke="#557088" stroke-width="5"/>
+<rect x="12" y="14" width="1036" height="532" fill="url(#carpet)"/>
+${repeat(10,i=>`<g transform="translate(${113+i*82} 14)"><path fill="#fff9de" opacity=".45" d="M0 25h71L35 118h-70Z"/><rect width="73" height="32" fill="#c3f4ff" stroke="#fff" stroke-width="5"/><path stroke="white" stroke-width="3" d="M24 0v32M48 0v32M0 16h73"/></g>`)}
+<rect x="14" y="15" width="82" height="301" rx="9" fill="url(#m)"/>
+<path stroke="#fff" stroke-width="1" opacity=".28" d="${repeat(8,i=>'M14 '+(i*35+18)+'l82 50m0 -50l-82 50')}" fill="none"/>
+<path d="M107 70v101h827V70" stroke="#168ebc" fill="none" stroke-width="12"/>
+<g fill="#cbd8df" stroke="#364f65" stroke-width="5">${[197,319,525,729].map((x,i)=>`<rect x="${x}" y="350" width="${i?203:122}" height="200"/><path d="M${x+10} 356h${i?141:66}" stroke="#8ed8e5" stroke-width="9"/>`).join('')}</g>
+<path stroke="#52657a" stroke-width="7" fill="none" d="M938 211v338m0-177h109M12 353h149"/>
+<rect x="943" y="18" width="99" height="185" rx="9" fill="#ffefcd"/><rect x="949" y="22" width="88" height="99" fill="#526476" rx="6"/><rect x="958" y="30" width="70" height="52" rx="5" fill="#adc0c8"/><text x="992" y="67" text-anchor="middle" font-size="33">☕</text>
+<g font-family="system-ui" font-weight="700" font-size="15" text-anchor="middle" fill="#435673"><text x="992" y="155">Kitchen</text><text x="865" y="314">ENTRY ↓</text><text x="561" y="314" letter-spacing="5">BULLPEN</text><text x="55" y="165" fill="white" font-size="24">ETC</text></g>
+${repeat(4,i=>`<g transform="translate(${122+i*202} 215)"><path fill="none" d="M0 0Q101 58 202 0" stroke="#6c7174" stroke-width="2"/>${repeat(10,j=>`<circle cx="${j*20.2}" cy="${j*(10-j)*1.16+4}" r="6" fill="#ffec95" stroke="#fffbe7" stroke-width="3"/>`)}</g>`)}
+${[[113,317],[314,302],[757,316],[959,180],[55,284],[177,528],[326,525],[918,527]].map(p=>plant(...p)).join('')}</svg>`
+return positions.map(([x,y],i)=>desk(el,open,i,x,y))
+}
+function desk(el,open,i,x,y){
+let btn=document.createElement('button')
+btn.className='desk';btn.style.setProperty('--delay',-((i*1.73)%5)+'s');btn.style.left=x/10.6+'%';btn.style.top=y/5.65+'%';btn.onclick=()=>open(i)
+btn.innerHTML=`<svg viewBox="0 0 80 102" aria-hidden="true"><ellipse cx="40" cy="96" rx="38" ry="5" fill="#544b47" opacity=".14"/><rect x="10" y="22" width="60" height="59" rx="16" fill="#13658c"/><g class="head" stroke="#433737" stroke-width="2.3"><g class="portrait"></g><path class="phones" fill="none" stroke="#243d64" stroke-width="6" d="M10 41V29a30 25 0 0 1 60 0v12M70 39q0 11-20 10"/></g><rect x="2" y="64" width="76" height="28" rx="5" fill="#fffefa" stroke="#8497aa" stroke-width="2"/><rect x="13" y="53" width="54" height="32" rx="4" fill="#40556c" stroke="#273b53" stroke-width="2"/><g class="work" fill="none" stroke="#9ee5ff" stroke-linecap="round" stroke-width="3"><path class="lines" d="M29 64h12m-12 6h21m-21 6h8"/><path class="cursor" stroke="#ffbc75" d="M42 76h4"/></g>
+<g class="sound" stroke="white" stroke-width="3" stroke-linecap="round">${repeat(5,j=>`<path style="animation-delay:-${j*.27}s" d="M${28+j*6} 61v16"/>`)}</g>
+<g class="muted"><path d="M26 65h6l8-6v20l-8-6h-6Z" fill="white"/><path d="M46 65l8 8m0-8-8 8" stroke="#ff979e" stroke-width="3.5" stroke-linecap="round"/></g><path d="M9 85h62" stroke="#a8b9ca" stroke-width="4"/><rect x="1" y="90" width="78" height="6" rx="2" fill="#179cc9"/></svg><span></span>`
+const accessory=document.createElement('div')
+accessory.className='desk-accessory'
+accessory.setAttribute('aria-hidden','true')
+btn.insertBefore(accessory,btn.lastChild)
+el.append(btn);return btn
+}
+
+
+function videoRoom(el,open){
+ const lights=['#ffc762','#ff779e','#74ece1','#a7a1ff']
+ const shelf=seed=>`<rect width="140" height="53" fill="#341f20" stroke="#8a5238" stroke-width="6"/>
+ ${repeat(11,j=>{const h=17+(j*7+seed*9)%21
+ return `<rect x="${10+j*9}" y="${48-h}" width="8" height="${h}" rx="1" fill="${['#92524a','#526877','#c69054','#64887a','#73496a'][(j+seed)%5]}"/><path d="M${11+j*9} 41h6" stroke="#ffd893"/>`})}
+ <rect x="111" y="18" width="21" height="29" fill="#715786" stroke="#e7c28d" stroke-width="3"/><circle cx="121" cy="29" r="6" fill="#ffc982"/>`
+ el.innerHTML=`<svg aria-hidden="true" viewBox="0 0 1060 565">
+ <defs>
+ <radialGradient id="amber"><stop stop-color="#ffbe63" stop-opacity=".62"/><stop offset="1" stop-color="#ff9a42" stop-opacity="0"/></radialGradient>
+ <pattern id="weave" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 0L8 8M8 0L0 8" stroke="#ffebce" opacity=".055"/></pattern>
+ </defs>
+ <rect width="1060" height="565" fill="#412e34" stroke="#885031" stroke-width="27"/>
+ <rect width="1060" height="565" fill="url(#weave)"/>
+ ${repeat(7,i=>`<g transform="translate(${40+140*i} 9)">${shelf(i)}</g>`)}
+ ${repeat(3,i=>`<g transform="translate(61 ${55+i*140}) rotate(90)">${shelf(i)}</g><g transform="translate(999 ${195+i*140}) rotate(-90)">${shelf(i+2)}</g>`)}
+ <path d="M50 61Q290 125 530 61Q770 125 1010 61" stroke="#24171b" stroke-width="3" fill="none"/>
+ ${repeat(33,i=>`<circle cx="${50+i*30}" cy="${65+i%16*(16-i%16)/2}" r="5" fill="${lights[i%4]}" style="filter:drop-shadow(0 0 6px ${lights[i%4]})"/>`)}
+ <rect x="315" y="277" width="430" height="225" rx="24" fill="#713a42" stroke="#b47455" stroke-width="5"/>
+ <rect x="326" y="288" width="408" height="203" rx="16" fill="none" stroke="#deac79" stroke-dasharray="4 7" stroke-width="3"/>
+ ${repeat(6,i=>`<rect x="${384+i%3*122}" y="${i<3?300:435}" width="50" height="42" rx="13" fill="#ac5966" stroke="#402430" stroke-width="5"/>`)}
+ <rect x="356" y="324" width="348" height="130" rx="12" fill="#f5dfbc" stroke="#aa744d" stroke-width="6"/>
+ <circle cx="401" cy="377" r="136" fill="url(#amber)"/>
+ <path d="M399 369v39m-16 0h32" stroke="#583938" stroke-width="7"/><path d="M381 337h36l10 35h-56Z" fill="#fff3ac" stroke="#d99840" stroke-width="3"/>
+ <path d="M662 342l-23 40h10l-16 25h58l-16-25h10Z" fill="#276650"/><text x="662" y="352" text-anchor="middle" font-size="24" fill="#e88c23">★</text>
+ ${repeat(15,i=>`<circle cx="${363+i*24}" cy="451" r="5" fill="${lights[i%4]}"/>`)}
+ ${plant(107,101)}${plant(950,101)}${plant(290,484)}${plant(770,484)}
+ <path d="M0 495h13v53H0M1047 495h13v53h-13" fill="#c19366"/>
+ <text x="530" y="539" fill="#f8d7ac" text-anchor="middle" font-size="16" letter-spacing="4">VIDEO ROOM</text></svg>`
+ return [[101,337],[101,165],[244,96],[489,96],[734,96],[877,165],[877,337]]
+  .map(([x,y],i)=>desk(el,open,22+i,x,y))
+}
+const ears = {
+ Bunny:'<path d="M24 25Q11 -13 32 4L39 27M46 24Q51 -12 63 3L58 30"/>',
+ Bear:'<circle cx="19" cy="19" r="11"/><circle cx="61" cy="19" r="11"/>',
+ Cat:'<path d="M13 37L14 4L34 18H48L66 4L67 39Z"/>',
+ Frog:'<circle cx="25" cy="18" r="12"/><circle cx="55" cy="18" r="12"/>',
+ Pup:'<path d="M28 18Q0 0 4 41Q10 50 20 32M52 18Q80 0 76 41Q70 50 60 32" fill="#96664c"/>',
+ Fox:'<path d="M14 38L6 2L36 17H44L74 2L66 38Z"/><path fill="#ffe8c6" stroke="none" d="M17 23L12 10L28 21M63 23L68 10L52 21"/>'
+}
+const colors={Peach:'#ffad69',Lilac:'#b2a6f8',Rose:'#ffabb4',Mint:'#88d3ad',Honey:'#f7d471',Sky:'#91ccec',Cream:'#fff2d3',Cocoa:'#bf896d'}
+const faces={
+ Smile:['M29 33v3M51 33v3','M36 40q4 6 8 0'],
+ Happy:['M24 36q5-10 10 0M46 36q5-10 10 0','M34 40h12q-6 13-12 0Z'],
+ Wink:['M24 35q5-6 10 0M51 33v3','M36 40q5 6 10-1'],
+ Calm:['M24 34q5 5 10 0M46 34q5 5 10 0','M37 42h6'],
+ Wow:['M29 32v4M51 32v4','M37 43a3 3 0 1 0 6 0a3 3 0 1 0-6 0']
+}
+const variants={animal:Object.keys(ears),color:Object.keys(colors),face:Object.keys(faces)}
+const defaults=i=>({animal:variants.animal[i%3],color:variants.color[i%6],face:'Smile'})
+function portrait({animal,color,face,photo}){
+ const fill=colors[color]
+ if(photo && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(photo)){
+  return `<circle cx="40" cy="30" r="30" fill="${fill}"/><image href="${photo}" x="13" y="3" width="54" height="54" style="clip-path:circle(27px at 40px 30px)"/>`
+ }
+ const [eye,mouth]=faces[face]
+ const markings={
+  Fox:'<path fill="#fff6de" stroke="none" d="M14 34Q32 31 40 44Q48 31 66 34Q66 57 40 57Q14 57 14 34"/>',
+  Cat:'<path fill="none" d="M15 39l-9 -2m10 6-9 2m58-6 9-2m-10 6 9 2"/>',
+  Frog:'<path d="M15 22a10 14 0 0 1 20 0v3H15ZM45 22a10 14 0 0 1 20 0v3H45Z" stroke="none"/>',
+  Pup:'<ellipse fill="white" opacity=".55" stroke="none" cx="40" cy="42" rx="12" ry="9"/>'
+ }
+ return `<g fill="${fill}" stroke-linejoin="round">${ears[animal]}<rect x="12" y="15" width="56" height="43" rx="21"/>${markings[animal]||''}
+ <g fill="none" stroke-linecap="round"><g transform="${animal==='Frog'?'translate(-14 -16) scale(1.35 1)':'translate(0 0)'}"><path class="eyes" stroke-width="${['Smile','Wow'].includes(face)?5:3.1}" d="${eye}"/></g><path class="smile" d="${mouth}" fill="${face==='Happy'?'#ff9188':'none'}"/><path stroke="#e77d73" stroke-width="4" d="M20 40h4M56 40h4"/></g></g>`
+}
+function createEditor(accessories,role,nameFor,profileFor,save){
+ const $=id=>document.getElementById(id)
+ let draft,revision=0
+ function refresh(){
+  $('preview').querySelector('.portrait').innerHTML=portrait(draft)
+  $('preview').querySelector('.desk-accessory').textContent=draft.icon==='default'?'':accessories[draft.icon].split(' ')[0]
+  for(const b of $('profile').querySelectorAll('button[data-field]')){
+   const field=b.dataset.field
+   b.setAttribute('aria-pressed',draft[field]===b.value && !(draft.photo&&field==='animal'))
+   b.disabled=field==='face'&&!!draft.photo
+  }
+ }
+ function option(id,field,value,label,html){
+  const b=document.createElement('button')
+  b.type='button';b.dataset.field=field;b.value=value;b.title=label
+  b.setAttribute('aria-label',label);b.innerHTML=html
+  b.onclick=()=>{
+   if(field==='animal'){
+    revision++;delete draft.photo;$('desk-photo').value=''
+    $('save-error').textContent='';$('save-profile').disabled=false
+   }
+   draft[field]=value;refresh()
+  }
+  $(id).append(b)
+ }
+ for(const animal of variants.animal)option('animals','animal',animal,animal,`<svg viewBox="0 -4 80 68" stroke="#433737" stroke-width="2.3">${portrait({...defaults(0),animal})}</svg>${animal}`)
+ for(const color of variants.color)option('colors','color',color,color,`<i style="background:${colors[color]}"></i>`)
+ for(const face of variants.face)option('faces','face',face,face,face)
+ for(const [value,label] of Object.entries(accessories))option('choices','icon',value,value==='default'?'No accessory':label,value==='default'?'×':label.split(' ')[0])
+ $('desk-photo').onchange=async()=>{
+  const file=$('desk-photo').files[0]
+  if(!file)return
+  const token=++revision
+  $('save-profile').disabled=true
+  $('save-error').textContent=''
+  try{
+   const photo=await iconImage(file)
+   if(token===revision){draft.photo=photo;refresh()}
+  }catch{
+   if(token===revision){$('save-error').textContent='Choose a valid PNG, JPEG or WebP under 5 MB.';$('desk-photo').value=''}
+  }finally{if(token===revision)$('save-profile').disabled=false}
+ }
+ $('cancel-profile').onclick=()=>$('profile').close()
+ $('profile-form').onsubmit=async e=>{
+  e.preventDefault()
+  if($('save-profile').disabled)return
+  $('save-profile').disabled=true
+  const name=$('display-name').value.trim()
+  if(!name){$('save-error').textContent='Enter a name.';$('save-profile').disabled=false;return}
+  try{await save({...draft,name});$('profile').close()}
+  catch{$('save-error').textContent='Could not save. Check your connection and try again.'}
+  finally{$('save-profile').disabled=false}
+ }
+ return i=>{
+  revision++
+  draft={...defaults(i),icon:role.get(nameFor(i))||'default',...profileFor(i)}
+  $('display-name').value=nameFor(i)
+  $('profile-title').textContent='Edit character'
+  $('save-error').textContent=$('desk-photo').value=''
+  $('save-profile').disabled=false
+  refresh();$('profile').showModal();$('profile').scrollTop=0
+ }
+}
+async function iconImage(file) {
+ if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 5_000_000) {
+  throw new Error('Choose a PNG, JPEG or WebP image under 5 MB.')
+ }
+ const image = await createImageBitmap(file)
+ try {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 96
+  const side = Math.min(image.width, image.height)
+  const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,96,96)
+  canvas.getContext('2d').drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, 96, 96)
+  return canvas.toDataURL('image/jpeg', 0.82)
+ } finally {
+  image.close()
+ }
+}
+
+
+const seats=[
+  "Taylor", "Sai", "Vaishnavi",
+  "Jason", "Kevin", "Moxy", "Ian", "Michael", "Ty", "Kayla",
+  "Dom", "Jon", "Aliyah", "Hari", "Joshita", "Nolan", "Erin", "Ash", "Rachel", "Scarlett",
+  "Emily", "Alaisa",
+  "Catalina", "Chase", "Eileen", "Lydia", "Scarlett", "Jase", "Deniz"
+]
+
+
+const pushControls=()=>({deskChanged(){},active(){return false}})
+const ref=(_,path)=>path
+async function set(path,value){
+ const [,group,key]=path.split('/')
+ if(key)({calls:data,profiles,statuses})[group][key]=value
+ else meetingEnd=value||0
+ draw()
+}
+async function runTransaction(path,fn){
+ const value=fn(path.endsWith('MeetingEnd')?meetingEnd:data[path.split('/').pop()])
+ if(value===undefined)return {committed:false}
+ await set(path,value)
+ return {committed:true}
+}
+const localStorage={}
+
+
+const $=id=>document.getElementById(id)
+const local=location.hostname==='127.0.0.1'&&location.search==='?emulator'
+if(location.hash)history.replaceState(null,'',location.pathname+location.search)
+let db,auth,me,roster=seats,connected=false,data={},offset=0,previous=null,duration=30,busy=false,timeout
+const now=()=>Date.now()+offset
+const levels=['All clear','Quiet voices','Silence please','Reconnecting']
+const palette=[['#d5f6e7','#13583f','#95d9ba','#249863'],['#fff0c4','#793f00','#efca6f','#ec9a11'],['#ffe3e8','#971f38','#f6acb7','#cf3049'],['#edf2f7','#40556b','#c3cfda','#677c93']]
+const desks=office($('floor'),inspect).concat(videoRoom($('library'),inspect))
+const table=document.createElement('button')
+table.id='room-table'
+$('library').append(table)
+let meetingEnd=0, editingEnd=0
+table.onclick=()=>{
+ editingEnd=meetingEnd>now()?meetingEnd:0
+ $('booking-description').textContent=editingEnd?'Meeting until '+stamp(editingEnd)+'. End it for everyone?':'Mark the entire Video Room as in a meeting. Personal statuses stay the same.'
+ $('length-label').hidden=$('length-input').disabled=!!editingEnd
+ $('save-booking').textContent=editingEnd?'End meeting':'Start meeting'
+ $('booking').showModal()
+}
+$('cancel-booking').onclick=()=>$('booking').close()
+$('booking-form').onsubmit=async e=>{
+ e.preventDefault()
+ if(!connected)return toast('Reconnect to change the meeting.')
+ const end=editingEnd?null:now()+$('length-input').valueAsNumber*60000
+ $('booking').close()
+ try{
+  const result=await runTransaction(ref(db,'office/videoMeetingEnd'),old=>{
+   if((old>now()?old:0)!==editingEnd)return
+   return end
+  },{applyLocally:false})
+  if(!result.committed)toast('The meeting changed. Check the table again.')
+ }catch{toast('Could not update the Video Room.')}
+}
+const stamp=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})
+function toast(s){clearTimeout(timeout);$('toast').hidden=false;$('toast').textContent=s;timeout=setTimeout(()=>$('toast').hidden=true,4800)}
+function current(i){if(i>=22)return null;const c=data['s'+i];return c?.end>now()?c:null}
+const text=c=>c?levels[c.level]+' until '+stamp(c.end):'No active request'
+const accessories = {
+ default: 'Original character', gator: '🐊 Gator', video: '🎬 Clapperboard',
+ design: '🎨 Paint palette', web: '💻 Laptop', learning: '📚 Books',
+ comms: '✏️ Pencil', plant: '🪴 Plant', coffee: '☕ Coffee', star: '⭐ Star'
+}
+let profiles = {}
+const profileFor = i => profiles['s' + i] || {}
+const nameFor = i => {
+ const name=profileFor(i).name?.trim()
+ return i===2 && name==='Student'?roster[i]:name||roster[i]
+}
+// Default accessories reflect the ETC team directory.
+const role = new Map(Object.entries({
+ comms: 'Alaisa Aliyah Emily Kevin Moxy', video: 'Ash Erin Ian Nolan',
+ web: 'Hari Jon Joshita Rachel Sai', design: 'Kayla Scarlett Ty',
+ learning: 'Dom Taylor', gator: 'Jason Michael Vaishnavi'
+}).flatMap(([icon,names])=>names.split(' ').map(name=>[name,icon])))
+const push=pushControls($('push'),$('tip'),()=>me,toast)
+const edit=createEditor(accessories,role,nameFor,profileFor,async profile=>{
+ if(!connected)throw Error()
+ return set(ref(db,'office/profiles/s'+me),profile)
+})
+$('customize').onclick=()=>edit(me)
+let statuses={}
+const states={working:'Working',focus:'Focusing',busy:'Busy',away:'Away',lunch:'At lunch'}
+const stateFor=i=>statuses['s'+i]?.end>now()?statuses['s'+i].state:'working'
+const summary=i=>stateFor(i)==='working'?'Working':states[stateFor(i)]+' until '+stamp(statuses['s'+i].end)
+for(const [value,name] of Object.entries(states))$('state').add(new Option(name,value))
+$('state').onchange=()=>{
+ $('status-time').hidden=$('status-minutes').disabled=$('state').value==='working'
+}
+$('edit-status').onclick=()=>{
+ $('state').value=stateFor(me)
+ $('status-minutes').value=30
+ $('state').onchange()
+ $('status-panel').showModal()
+}
+$('cancel-status').onclick=()=>$('status-panel').close()
+$('status-form').onsubmit=async e=>{
+ e.preventDefault()
+ const state=$('state').value
+ const value=state==='working'?null:{state,end:now()+$('status-minutes').valueAsNumber*60000}
+ $('status-panel').close()
+ try{await set(ref(db,'office/statuses/s'+me),value)}
+ catch{toast('Could not save status. Please try again.')}
+}
+let video=false
+function showRoom(next){
+ video=next
+ $('panels').classList.toggle('video',video)
+ $('scroll').toggleAttribute('inert',video)
+ $('video-scroll').toggleAttribute('inert',!video)
+ $('toggle-room').setAttribute('aria-expanded',String(video))
+ $('room-name').textContent=video?'Video Room':'The Bullpen'
+ $('direction').textContent=video?'←':'→'
+ $('availability').hidden=!video
+ draw()
+}
+$('toggle-room').onclick=()=>showRoom(!video)
+function selectDesk(i){
+ if(busy)return
+ me=i
+ push.deskChanged()
+ localStorage.bullpenDesk=String(i)
+ $('call-note').value=''
+ $('board').classList.remove('joining')
+ $('hint').textContent='Select a teammate for call details. Headsets indicate active calls.'
+ showRoom(i>=22)
+ const pane=desks[me].parentElement.parentElement
+ pane.scrollLeft=desks[me].offsetLeft-pane.clientWidth/2+desks[me].offsetWidth/2
+ draw()
+}
+let inspecting
+function inspect(i) {
+ if(me==null)return selectDesk(i)
+ inspecting=i
+ const call = current(i)
+ $('person').textContent = nameFor(i)
+ $('details').textContent = connected ? [summary(i),i>=22?'Video Room':text(call), call?.note].filter(Boolean).join('\n') : 'Waiting for connection'
+ $('info').showModal()
+}
+
+function alerts(){return 'Notification'in window&&Notification.permission==='granted'&&localStorage.alerts==='yes'}
+function label(){$('bell').textContent=alerts()?'Turn off open-tab alerts':'Enable open-tab alerts only'}
+function notify(title,body){try{new Notification(title,{body,tag:'bullpen',silent:true})}catch{toast('Desktop alerts unavailable in this browser.')}}
+$('bell').onclick=async()=>{
+ if(alerts()){localStorage.alerts='no';label();return}
+ try{if(await Notification.requestPermission()!=='granted')throw Error()
+ localStorage.alerts='yes';label();toast('Open-tab alerts only. For closed tab alerts, use the header button.')}
+ catch{toast('Allow notifications in your desktop browser’s site settings.')}
+}
+let pickerNames=''
+function draw(){
+ const occupied=connected&&meetingEnd>now()
+ const videoBusy=connected&&roster.slice(22).some((_,i)=>stateFor(i+22)==='busy')
+ $('toggle-room').classList.toggle('signal',!video&&(videoBusy||occupied))
+ $('destination').textContent=video?'Bullpen':occupied?'Video Room · Meeting':videoBusy?'Video Room · Busy':'Video Room'
+ $('hint').textContent=me==null?'Choose your name to manage your desk.':video?'Desk and meeting statuses are visual only. No alerts.':'Select a teammate for call details. Headsets indicate active calls.'
+ $('meeting').hidden=me>=22
+ table.disabled=!connected
+ table.dataset.busy=String(occupied)
+ table.textContent=!connected?'Offline':occupied?'End meeting':'Start meeting'
+ $('availability').textContent=!connected?'Offline':occupied?'In meeting until '+stamp(meetingEnd):'Available'
+ table.setAttribute('aria-label','Video Room · '+$('availability').textContent+' · '+table.textContent)
+ const names=roster.map((_,i)=>nameFor(i))
+ if(JSON.stringify(names)!==pickerNames){
+  pickerNames=JSON.stringify(names)
+  $('picker').replaceChildren(new Option('Choose your name',''))
+  names.map((name,i)=>({name,i})).sort((a,b)=>a.name.localeCompare(b.name)).forEach(({name,i})=>{
+   const repeated=names.indexOf(name)!==names.lastIndexOf(name)
+   $('picker').add(new Option(name+(repeated?(i>=22?' · Video Room':' · Bullpen'):''),i))
+  })
+  if($('info').open)$('person').textContent=nameFor(inspecting)
+ }
+ const calls=roster.map((name,i)=>({...current(i),i,name:nameFor(i)})).filter(c=>c.level).sort((a,b)=>b.level-a.level||b.end-a.end)
+ const lead=calls[0],level=connected?lead?.level||0:3
+ const mine=current(me)
+ const [bg,ink,edge,color]=palette[level]
+ for(const [key,v] of Object.entries({bg,ink,edge}))$('banner').style.setProperty('--'+key,v)
+ const face=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 90"><g stroke="#153e42" stroke-width="3"><path fill="#66cb96" d="M12 54Q12 18 30 25Q45 -4 60 23Q78 -3 85 33Q99 32 101 53L95 69Q55 91 17 67Z"/><path d="M16 56Q56 66 99 49Q105 86 42 79Q10 77 16 56" fill="#fff5ce"/><path d="M26 59l6 10 6-8M75 56l8 10 4-13" fill="white"/><path d="M43 28v6M71 26v6M24 46h1M39 45h1" stroke-width="6" stroke-linecap="round"/></g><circle cx="94" cy="17" r="12" fill="${color}" stroke="white" stroke-width="3"/></svg>`
+ $('face').innerHTML=face
+ $('fav').href='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="'+color+'"/></svg>')
+ $('level').textContent=levels[level];document.title=levels[level]+' · The Bullpen'
+ $('desc').textContent=!connected?'Room status unavailable':lead?'Until '+stamp(lead.end)+' · '+calls.length+' active call'+(calls.length===1?'':'s'):'Normal conversation is fine.'
+ $('sync').textContent=connected?'ETC · Live':'Offline'
+ if(connected&&previous!==null&&level>previous&&lead.i!==me&&alerts()&&!push.active()){
+  const call=level===2?'an important call':'a call'
+  notify(levels[level],`${lead.name} is on ${call} until ${stamp(lead.end)}.`)
+ }
+ previous=connected?level:null
+ $('calls').replaceChildren()
+ if(!calls.length||!connected)$('calls').textContent=connected?'No calls right now.':'Waiting for updates…'
+ if(connected)for(let c of calls){let btn=document.createElement('button');btn.textContent=c.name+' · '+levels[c.level]+' · '+Math.ceil((c.end-now())/60000)+'m';if(c.note){const note=document.createElement('small');note.textContent=c.note;btn.append(note)}btn.onclick=()=>inspect(c.i);$('calls').append(btn)}
+ desks.forEach((b,i)=>{
+ let c=current(i),name=nameFor(i)
+ const profile=profileFor(i)
+ const look={...defaults(i),...profile}
+ const art=b.querySelector('.portrait')
+ const key=JSON.stringify(look)
+ if(art.dataset.key!==key){art.innerHTML=portrait(look);art.dataset.key=key}
+ const accessory=profile.icon||role.get(roster[i])
+ b.querySelector('.desk-accessory').textContent=accessory&&accessory!=='default'?accessories[accessory].split(' ')[0]:''
+ b.dataset.state=connected?stateFor(i):''
+ b.dataset.l=connected?c?.level||0:0;b.classList.toggle('you',i===me)
+ b.lastChild.textContent=name
+ b.classList.toggle('long-name',i===2&&name==='Vaishnavi')
+
+ b.title=name+' · '+(connected?(c?text(c):summary(i)):'Unknown');b.setAttribute('aria-label',b.title)
+ })
+ if(me==null)return
+ $('hello').textContent='Hello, '+nameFor(me)+'!'
+ $('current-status').textContent=connected?(mine?'On a call · '+text(mine)+' · '+summary(me):summary(me)):'Offline'
+ $('edit-status').disabled=!connected
+ $('who').textContent='Desk '+(me+1)
+ $('new').hidden=!!mine;$('active').hidden=!mine
+ $('my').textContent=[text(mine),mine?.note].filter(Boolean).join('\n');$('swap').textContent=mine?.level===1?'Switch to silence':'Switch to quiet voices'
+ for(let id of ['quiet','silent','swap','extra','end'])$(id).disabled=busy||!connected
+ $('extra').disabled||=mine?.end>now()+28200000
+}
+async function change(op){
+ if(busy||!connected||me==null||me>=22)return
+ if(typeof op==='number'&&duration===null&&!$('minutes').reportValidity())return
+ const minutes=duration??$('minutes').valueAsNumber
+ busy=true;draw()
+ const key='s'+me
+ const note=$('call-note').value.trim()
+ const update=c=>{
+ if(typeof op==='number')return {level:op,end:now()+minutes*60000,...(note ? {note} : {})}
+ if(!c||c.end<=now())return
+ if(op==='end')return null
+ if(op==='swap')return {...c,level:3-c.level}
+ if(c.end<=now()+28200000)return {...c,end:c.end+600000}
+ }
+ try{
+ if(!(await runTransaction(ref(db,'office/calls/'+key),update,{applyLocally:false})).committed)toast('Request changed. Check the current time.')
+ else if(typeof op==='number')$('call-note').value=''
+ }catch{toast('Could not save your request. Try again when connected.')}
+ finally{busy=false;draw()}
+}
+for(let id of ['extra','swap','end'])$(id).onclick=()=>change(id)
+$('quiet').onclick=()=>change(1);$('silent').onclick=()=>change(2)
+for(let m of [15,30,45,60,null]){
+ const btn=document.createElement('button');btn.textContent=m?m+' min':'Custom';btn.setAttribute('aria-pressed',duration===m)
+ btn.onclick=()=>{duration=m;$('custom-time').hidden=m!==null;if(m===null)$('minutes').focus();for(let b of $('times').children)b.setAttribute('aria-pressed',b===btn)}
+ $('times').append(btn)
+}
+$('wall').onclick=()=>document.body.classList.add('wall')
+$('exit').onclick=()=>document.body.classList.remove('wall')
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('exit').click()})
+$('leave').onclick=()=>{
+ if(busy)return
+ delete localStorage.bullpenDesk
+ me=null
+ showRoom(false)
+ push.deskChanged()
+ $('call-note').value=''
+ $('board').classList.add('joining')
+ $('hint').textContent='Choose your name to manage your desk.'
+ draw()
+}
+$('picker').onchange=()=>{
+ if($('picker').value!=='')selectDesk(Number($('picker').value))
+ $('picker').value=''
+}
+$('wall').hidden=$('bell').hidden=false
+label()
+if(/^([0-9]|1[0-9]|2[0-8])$/.test(localStorage.bullpenDesk))selectDesk(Number(localStorage.bullpenDesk))
+else draw()
+let signature=''
+function tick(){
+ const key=JSON.stringify([{end:meetingEnd},...Object.values(data),...Object.values(statuses)].map(c=>c&&Math.max(0,Math.ceil((c.end-now())/60000))))
+ if(signature!==key){draw();signature=key}
+}
+setInterval(tick,1000)
+document.addEventListener('visibilitychange',tick)
+function lock(){
+ connected=false
+ draw()
+ $('desc').textContent='Unable to connect to the office. Refresh to retry.'
+}
+connected=true
+$('push').hidden=$('bell').hidden=true
+draw()
+</script></html>
+

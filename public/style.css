@@ -117,3 +117,32 @@ textarea,#minutes,#state,#status-minutes{width:100%;padding:8px;border:1px solid
 #floor .desk span{max-width:100%;overflow-wrap:anywhere;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.12}
 #floor .desk svg{flex-shrink:0}
 #floor .desk span{flex-shrink:0}
+
+.video-title{margin:22px 0 12px;padding-top:18px;border-top:1px solid #d6dee5;flex-wrap:wrap}
+#availability{font-size:14px;color:#72462b}
+#video-scroll{overflow:auto;border-radius:15px;background:#412e34}
+#library{position:relative;min-width:660px;aspect-ratio:1060/565;container-type:inline-size}
+#library>svg{position:absolute;width:100%;height:100%}
+#library .desk{width:10%;margin-left:-1.12%;font-size:1.8cqw}
+#library .desk svg{width:76%;flex-shrink:0}
+#library .desk span{flex-shrink:0}
+#room-table{position:absolute;left:41%;top:63%;width:18%;height:11%;border:2px solid #f3c780;background:#483025;color:#fff4d6;font-size:1.85cqw;padding:0}
+#room-table[data-busy=true]{background:#952d42}
+#room-table:hover,#room-table:focus-visible{outline:3px solid white}
+#booking{max-width:min(360px,92vw)}
+#booking input{display:block;width:100%;margin:10px 0 18px}
+.viewport{overflow:hidden;margin:14px 0;border-radius:15px}
+#panels{display:flex;transition:transform .38s cubic-bezier(.22,.8,.28,1)}
+#panels.video{transform:translateX(-100%)}
+#panels>div{flex:0 0 100%;min-width:0;margin:0;align-self:flex-start}
+#video-scroll{align-self:stretch!important}
+#library{min-width:740px}
+#availability{margin-right:12px}
+.room-nav{gap:8px;flex-wrap:wrap}
+#toggle-room{margin-left:auto;display:flex;align-items:center;gap:9px;background:#e6f1fa;color:#174067;font-weight:700}
+#direction{font-size:22px;line-height:1}
+#toggle-room.signal{background:#ffdb93;color:#6b2935;border-color:#ef956b}
+.signal #direction{color:#b0274b;animation:nudge 1.1s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(4px) translateY(-3px)}}
+#floor .desk.long-name span{display:block;white-space:nowrap;max-width:none;font-size:1.43cqw;padding-inline:.22em}
+@media(prefers-reduced-motion:reduce){#panels{transition:none}.signal #direction{animation:none}}

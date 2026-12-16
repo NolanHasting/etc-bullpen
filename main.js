@@ -4,7 +4,7 @@ import {initializeApp} from 'firebase/app'
 import {getAuth,signInAnonymously,connectAuthEmulator} from 'firebase/auth'
 import {getDatabase,ref,set,onValue,connectDatabaseEmulator,runTransaction} from 'firebase/database'
 import seats from './roster.json'
-import {office} from './office.js'
+import {office,videoRoom} from './office.js'
 const $=id=>document.getElementById(id)
 const local=location.hostname==='127.0.0.1'&&location.search==='?emulator'
 if(location.hash)history.replaceState(null,'',location.pathname+location.search)
@@ -12,10 +12,35 @@ let db,auth,me,roster=seats,connected=false,data={},offset=0,previous=null,durat
 const now=()=>Date.now()+offset
 const levels=['All clear','Quiet voices','Silence please','Reconnecting']
 const palette=[['#d5f6e7','#13583f','#95d9ba','#249863'],['#fff0c4','#793f00','#efca6f','#ec9a11'],['#ffe3e8','#971f38','#f6acb7','#cf3049'],['#edf2f7','#40556b','#c3cfda','#677c93']]
-const desks=office($('floor'),inspect)
+const desks=office($('floor'),inspect).concat(videoRoom($('library'),inspect))
+const table=document.createElement('button')
+table.id='room-table'
+$('library').append(table)
+let meetingEnd=0, editingEnd=0
+table.onclick=()=>{
+ editingEnd=meetingEnd>now()?meetingEnd:0
+ $('booking-description').textContent=editingEnd?'Meeting until '+stamp(editingEnd)+'. End it for everyone?':'Mark the entire Video Room as in a meeting. Personal statuses stay the same.'
+ $('length-label').hidden=$('length-input').disabled=!!editingEnd
+ $('save-booking').textContent=editingEnd?'End meeting':'Start meeting'
+ $('booking').showModal()
+}
+$('cancel-booking').onclick=()=>$('booking').close()
+$('booking-form').onsubmit=async e=>{
+ e.preventDefault()
+ if(!connected)return toast('Reconnect to change the meeting.')
+ const end=editingEnd?null:now()+$('length-input').valueAsNumber*60000
+ $('booking').close()
+ try{
+  const result=await runTransaction(ref(db,'office/videoMeetingEnd'),old=>{
+   if((old>now()?old:0)!==editingEnd)return
+   return end
+  },{applyLocally:false})
+  if(!result.committed)toast('The meeting changed. Check the table again.')
+ }catch{toast('Could not update the Video Room.')}
+}
 const stamp=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})
 function toast(s){clearTimeout(timeout);$('toast').hidden=false;$('toast').textContent=s;timeout=setTimeout(()=>$('toast').hidden=true,4800)}
-function current(i){const c=data['s'+i];return c?.end>now()?c:null}
+function current(i){if(i>=22)return null;const c=data['s'+i];return c?.end>now()?c:null}
 const text=c=>c?levels[c.level]+' until '+stamp(c.end):'No active request'
 const accessories = {
  default: 'Original character', gator: '🐊 Gator', video: '🎬 Clapperboard',
@@ -24,7 +49,10 @@ const accessories = {
 }
 let profiles = {}
 const profileFor = i => profiles['s' + i] || {}
-const nameFor = i => profileFor(i).name?.trim() || roster[i]
+const nameFor = i => {
+ const name=profileFor(i).name?.trim()
+ return i===2 && name==='Student'?roster[i]:name||roster[i]
+}
 // Default accessories reflect the ETC team directory.
 const role = new Map(Object.entries({
  comms: 'Alaisa Aliyah Emily Kevin Moxy', video: 'Ash Erin Ian Nolan',
@@ -60,6 +88,19 @@ $('status-form').onsubmit=async e=>{
  try{await set(ref(db,'office/statuses/s'+me),value)}
  catch{toast('Could not save status. Please try again.')}
 }
+let video=false
+function showRoom(next){
+ video=next
+ $('panels').classList.toggle('video',video)
+ $('scroll').toggleAttribute('inert',video)
+ $('video-scroll').toggleAttribute('inert',!video)
+ $('toggle-room').setAttribute('aria-expanded',String(video))
+ $('room-name').textContent=video?'Video Room':'The Bullpen'
+ $('direction').textContent=video?'←':'→'
+ $('availability').hidden=!video
+ draw()
+}
+$('toggle-room').onclick=()=>showRoom(!video)
 function selectDesk(i){
  if(busy)return
  me=i
@@ -68,7 +109,9 @@ function selectDesk(i){
  $('call-note').value=''
  $('board').classList.remove('joining')
  $('hint').textContent='Select a teammate for call details. Headsets indicate active calls.'
- $('scroll').scrollLeft=desks[me].offsetLeft-$('scroll').clientWidth/2
+ showRoom(i>=22)
+ const pane=desks[me].parentElement.parentElement
+ pane.scrollLeft=desks[me].offsetLeft-pane.clientWidth/2+desks[me].offsetWidth/2
  draw()
 }
 let inspecting
@@ -77,7 +120,7 @@ function inspect(i) {
  inspecting=i
  const call = current(i)
  $('person').textContent = nameFor(i)
- $('details').textContent = connected ? [summary(i),text(call), call?.note].filter(Boolean).join('\n') : 'Waiting for connection'
+ $('details').textContent = connected ? [summary(i),i>=22?'Video Room':text(call), call?.note].filter(Boolean).join('\n') : 'Waiting for connection'
  $('info').showModal()
 }
 
@@ -92,13 +135,24 @@ $('bell').onclick=async()=>{
 }
 let pickerNames=''
 function draw(){
+ const occupied=connected&&meetingEnd>now()
+ const videoBusy=connected&&roster.slice(22).some((_,i)=>stateFor(i+22)==='busy')
+ $('toggle-room').classList.toggle('signal',!video&&(videoBusy||occupied))
+ $('destination').textContent=video?'Bullpen':occupied?'Video Room · Meeting':videoBusy?'Video Room · Busy':'Video Room'
+ $('hint').textContent=me==null?'Choose your name to manage your desk.':video?'Desk and meeting statuses are visual only. No alerts.':'Select a teammate for call details. Headsets indicate active calls.'
+ $('meeting').hidden=me>=22
+ table.disabled=!connected
+ table.dataset.busy=String(occupied)
+ table.textContent=!connected?'Offline':occupied?'End meeting':'Start meeting'
+ $('availability').textContent=!connected?'Offline':occupied?'In meeting until '+stamp(meetingEnd):'Available'
+ table.setAttribute('aria-label','Video Room · '+$('availability').textContent+' · '+table.textContent)
  const names=roster.map((_,i)=>nameFor(i))
  if(JSON.stringify(names)!==pickerNames){
   pickerNames=JSON.stringify(names)
   $('picker').replaceChildren(new Option('Choose your name',''))
   names.map((name,i)=>({name,i})).sort((a,b)=>a.name.localeCompare(b.name)).forEach(({name,i})=>{
    const repeated=names.indexOf(name)!==names.lastIndexOf(name)
-   $('picker').add(new Option(name+(repeated?' · Desk '+(i+1):''),i))
+   $('picker').add(new Option(name+(repeated?(i>=22?' · Video Room':' · Bullpen'):''),i))
   })
   if($('info').open)$('person').textContent=nameFor(inspecting)
  }
@@ -133,6 +187,7 @@ function draw(){
  b.dataset.state=connected?stateFor(i):''
  b.dataset.l=connected?c?.level||0:0;b.classList.toggle('you',i===me)
  b.lastChild.textContent=name
+ b.classList.toggle('long-name',i===2&&name==='Vaishnavi')
 
  b.title=name+' · '+(connected?(c?text(c):summary(i)):'Unknown');b.setAttribute('aria-label',b.title)
  })
@@ -147,7 +202,7 @@ function draw(){
  $('extra').disabled||=mine?.end>now()+28200000
 }
 async function change(op){
- if(busy||!connected||me==null)return
+ if(busy||!connected||me==null||me>=22)return
  if(typeof op==='number'&&duration===null&&!$('minutes').reportValidity())return
  const minutes=duration??$('minutes').valueAsNumber
  busy=true;draw()
@@ -180,6 +235,7 @@ $('leave').onclick=()=>{
  if(busy)return
  delete localStorage.bullpenDesk
  me=null
+ showRoom(false)
  push.deskChanged()
  $('call-note').value=''
  $('board').classList.add('joining')
@@ -192,11 +248,11 @@ $('picker').onchange=()=>{
 }
 $('wall').hidden=$('bell').hidden=false
 label()
-if(/^([0-9]|1[0-9]|2[01])$/.test(localStorage.bullpenDesk))selectDesk(Number(localStorage.bullpenDesk))
+if(/^([0-9]|1[0-9]|2[0-8])$/.test(localStorage.bullpenDesk))selectDesk(Number(localStorage.bullpenDesk))
 else draw()
 let signature=''
 function tick(){
- const key=JSON.stringify([...Object.values(data),...Object.values(statuses)].map(c=>c&&Math.max(0,Math.ceil((c.end-now())/60000))))
+ const key=JSON.stringify([{end:meetingEnd},...Object.values(data),...Object.values(statuses)].map(c=>c&&Math.max(0,Math.ceil((c.end-now())/60000))))
  if(signature!==key){draw();signature=key}
 }
 setInterval(tick,1000)
@@ -219,6 +275,7 @@ async function start(){
  onValue(ref(db,'.info/connected'),s=>{online=s.val();connected=online&&loaded;draw()})
  onValue(ref(db,'office'),s=>{
   const room=s.val()||{}
+  meetingEnd=room.videoMeetingEnd||0
   profiles=room.profiles||{}
   statuses=room.statuses||{}
   data=room.calls||{}
@@ -228,3 +285,4 @@ async function start(){
  },lock)
 }
 start().catch(()=>{push.unavailable();lock()})
+
