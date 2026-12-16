@@ -139,7 +139,8 @@ function draw(){
  const videoBusy=connected&&roster.slice(22).some((_,i)=>stateFor(i+22)==='busy')
  $('toggle-room').classList.toggle('signal',!video&&(videoBusy||occupied))
  $('destination').textContent=video?'Bullpen':occupied?'Video Room · Meeting':videoBusy?'Video Room · Busy':'Video Room'
- $('hint').textContent=me==null?'Choose your name to manage your desk.':video?'Desk and meeting statuses are visual only. No alerts.':'Select a teammate for call details. Headsets indicate active calls.'
+ $('hint').hidden=me!=null&&video
+ $('hint').textContent=me==null?'Choose your name to manage your desk.':'Select a teammate for call details. Headsets indicate active calls.'
  $('meeting').hidden=me>=22
  table.disabled=!connected
  table.dataset.busy=String(occupied)
