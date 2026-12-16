@@ -126,7 +126,12 @@ function inspect(i) {
 
 function alerts(){return 'Notification'in window&&Notification.permission==='granted'&&localStorage.alerts==='yes'}
 function label(){$('bell').textContent=alerts()?'Turn off open-tab alerts':'Enable open-tab alerts only'}
-function notify(title,body){try{new Notification(title,{body,tag:'bullpen',silent:true})}catch{toast('Desktop alerts unavailable in this browser.')}}
+function notify(level,body){
+ const emoji=level===2?'🔴 🚨 🤫':'🟡 ⚠️ 🤫'
+ try{
+  new Notification(emoji+' '+levels[level],{body,tag:'bullpen-'+level,silent:true,requireInteraction:true})
+ }catch{toast('Desktop alerts unavailable in this browser.')}
+}
 $('bell').onclick=async()=>{
  if(alerts()){localStorage.alerts='no';label();return}
  try{if(await Notification.requestPermission()!=='granted')throw Error()
@@ -170,7 +175,7 @@ function draw(){
  $('sync').textContent=connected?'ETC · Live':'Offline'
  if(connected&&previous!==null&&level>previous&&lead.i!==me&&alerts()&&!push.active()){
   const call=level===2?'an important call':'a call'
-  notify(levels[level],`${lead.name} is on ${call} until ${stamp(lead.end)}.`)
+  notify(level,`${lead.name} is on ${call} until ${stamp(lead.end)}.`)
  }
  previous=connected?level:null
  $('calls').replaceChildren()
