@@ -15,6 +15,12 @@ await assertFails(a.ref('passes').once('value'))
 const call={level:1,end:Date.now()+900000}
 const mine=a.ref('room/calls/s15')
 await assertSucceeds(mine.set(call))
+await assertSucceeds(mine.set({...call,note:'Recording a voiceover'}))
+await assertFails(mine.set({...call,note:'x'.repeat(161)}))
+const profile = {name:'Nolan',icon:'video',photo:'data:image/jpeg;base64,YQ=='}
+await assertSucceeds(a.ref('room/profiles/s15').set(profile))
+await assertFails(a.ref('room/profiles/s16').set(profile))
+await assertFails(a.ref('room/profiles/s15').set({...profile,photo:'data:image/svg+xml;base64,YQ=='}))
 await assertSucceeds(b.ref('members/b').set(pass))
 await assertSucceeds(b.ref('room').once('value'))
 await assertFails(a.ref('room/calls/s16').set(call))

@@ -26,7 +26,9 @@ Launch builds the site, checks existing passes, creates private invitations, dep
 
 ## Development
 
-Run npm run build then python3 -m http.server 8080 --directory public and open http://localhost:8080/?demo for an isolated demo. For database rules tests use npm test with Java 21 or newer. The browser emulator route is http://127.0.0.1:8080/?emulator with a seeded desk fragment. The demo and the emulator do not send live office requests.
+Use npm test with Java 21 or newer for database rules tests. The browser emulator route is http://127.0.0.1:8080/?emulator with the local Auth and Realtime Database emulators and a seeded desk invitation fragment. Build with npm run build and serve public locally. The office opens directly for joined members. First-time users open their desk invitation.
+
+Desk owners can set a display name and a role-inspired accessory, or upload an optional image. Uploaded images are cropped and re-encoded as small JPEGs before being stored with the desk profile. Profile data and optional call notes are visible to members. Names in roster.private.json are optional prefilled labels. Existing users can choose a name under Customize my desk without reseeding desk invitations. Notes are limited to 160 characters and appear in the desk details.
 
 main.js handles Firebase Auth, Realtime Database subscriptions, meetings and browser notifications. office.js draws the rotated SVG floor plan. public contains Hosting assets. Generated app.js is excluded from Git and rebuilt by npm. database.rules.json denies access by default. Member records map anonymous user IDs to private keys, passes map keys to desks, and room contains roster and calls. Only the CLI operator provisions passes. The displayed desk comes from the invitation prefix and authorization is enforced by the key in database rules.
 

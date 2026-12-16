@@ -1,18 +1,49 @@
 {
- "rules":{
-  "members":{"$uid":{
-   ".read":"auth != null && auth.uid == $uid",
-   ".write":"auth != null && auth.uid == $uid && newData.isString() && newData.val().matches(/^[a-f0-9]{48}$/) && root.child('passes').child(newData.val()).isString()"
-  }},
-  "room":{
-   ".read":"auth != null && root.child('members').child(auth.uid).exists() && root.child('passes').child(root.child('members').child(auth.uid).val()).exists()",
-   "calls":{"$desk":{
-    ".write":"auth != null && root.child('members').child(auth.uid).exists() && root.child('passes').child(root.child('members').child(auth.uid).val()).val() == $desk",
-    ".validate":"newData.hasChildren(['level','end']) && newData.child('end').isNumber() && newData.child('end').val() > now && newData.child('end').val() <= now + 7250000",
-    "level":{".validate":"newData.val() == 1 || newData.val() == 2"},
-    "end":{".validate":"true"},
-    "$other":{".validate":"false"}
-   }}
+  "rules": {
+    "members": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid && newData.isString() && newData.val().matches(/^[a-f0-9]{48}$/) && root.child('passes').child(newData.val()).isString()"
+      }
+    },
+    "room": {
+      ".read": "auth != null && root.child('members').child(auth.uid).exists() && root.child('passes').child(root.child('members').child(auth.uid).val()).exists()",
+      "calls": {
+        "$desk": {
+          ".write": "auth != null && root.child('members').child(auth.uid).exists() && root.child('passes').child(root.child('members').child(auth.uid).val()).val() == $desk",
+          ".validate": "newData.hasChildren(['level','end']) && newData.child('end').isNumber() && newData.child('end').val() > now && newData.child('end').val() <= now + 7250000",
+          "level": {
+            ".validate": "newData.val() == 1 || newData.val() == 2"
+          },
+          "end": {
+            ".validate": "true"
+          },
+          "$other": {
+            ".validate": "false"
+          },
+          "note": {
+            ".validate": "newData.isString() && newData.val().length <= 160"
+          }
+        }
+      },
+      "profiles": {
+        "$desk": {
+          ".write": "auth != null && root.child('members').child(auth.uid).exists() && root.child('passes').child(root.child('members').child(auth.uid).val()).val() == $desk",
+          ".validate": "newData.hasChildren(['name','icon'])",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 32"
+          },
+          "icon": {
+            ".validate": "newData.isString() && newData.val().matches(/^(default|gator|video|design|web|learning|comms|plant|coffee|star)$/)"
+          },
+          "photo": {
+            ".validate": "newData.isString() && newData.val().length <= 30000 && newData.val().beginsWith('data:image/jpeg;base64,')"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        }
+      }
+    }
   }
- }
 }

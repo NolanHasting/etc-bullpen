@@ -21,5 +21,9 @@ let btn=document.createElement('button')
 btn.className='desk';btn.style.left=x/10.6+'%';btn.style.top=y/5.65+'%';btn.onclick=()=>open(i)
 const fur=['#ffad69','#b2a6f8','#ffabb4','#88d3ad','#f7d471','#91ccec'][i%6]
 btn.innerHTML=`<svg viewBox="0 0 80 102" aria-hidden="true"><ellipse cx="40" cy="96" rx="38" ry="5" fill="#544b47" opacity=".14"/><rect x="10" y="22" width="60" height="59" rx="16" fill="#13658c"/><g class="head" stroke="#433737" stroke-width="2.3" fill="${fur}">${i%3===0?'<path d="M24 25Q11 -13 32 4L39 27M46 24Q51 -12 63 3L58 30"/>':i%3===1?'<circle cx="19" cy="19" r="11"/><circle cx="61" cy="19" r="11"/>':'<path d="M13 37L14 4L34 18H48L66 4L67 39Z"/>'}<rect x="12" y="15" width="56" height="43" rx="21"/><path stroke-width="5" stroke-linecap="round" d="M29 33v3M51 33v3"/><path d="M36 40q4 6 8 0" fill="none"/><path stroke="#e77d73" stroke-width="4" stroke-linecap="round" d="M20 40h4M56 40h4"/><path class="phones" fill="none" stroke="#243d64" stroke-width="6" d="M10 41V29a30 25 0 0 1 60 0v12M70 39q0 11-20 10"/></g><rect x="2" y="64" width="76" height="28" rx="5" fill="#fffefa" stroke="#8497aa" stroke-width="2"/><rect x="13" y="53" width="54" height="32" rx="4" fill="#40556c" stroke="#273b53" stroke-width="2"/><path d="M37 69h6m-3 -3v6" stroke="#fff" stroke-width="3"/><path d="M9 85h62" stroke="#a8b9ca" stroke-width="4"/><rect x="1" y="90" width="78" height="6" rx="2" fill="#179cc9"/></svg><span></span>`
+const accessory=document.createElement('div')
+accessory.className='desk-accessory'
+accessory.setAttribute('aria-hidden','true')
+btn.insertBefore(accessory,btn.lastChild)
 el.append(btn);return btn})
 }
