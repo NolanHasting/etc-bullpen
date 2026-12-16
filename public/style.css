@@ -29,25 +29,25 @@ nav button{color:#0021a5}
 #details,#my{white-space:pre-wrap;overflow-wrap:anywhere}
 label{display:block;font-weight:600;margin:12px 0 5px}
 textarea,input,select{font:inherit}
-textarea,#desk-name,#desk-icon{width:100%;padding:8px;border:1px solid #abbcd4;border-radius:8px}
+textarea,#desk-icon{width:100%;padding:8px;border:1px solid #abbcd4;border-radius:8px}
 #profile{max-width:min(440px,92vw)}
 #profile small{display:block;margin:6px 0}
 .desk-accessory{position:absolute;right:4%;top:29%;font-size:2.1cqw;pointer-events:none}
 .desk-accessory img{display:block;width:2.65cqw;height:2.65cqw;object-fit:cover;border:2px solid white;border-radius:50%}
 .desk span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:690px){.etc-brand img{width:112px}.etc-brand{margin-right:0}}
-.joining aside,.joining #banner{display:none}
-.joining .grid{grid-template-columns:minmax(0,1fr)}
+.joining aside>*:not(#activity){display:none}
+.joining .grid{grid-template-columns:minmax(0,1fr)}.joining aside{grid-row:auto;display:contents}.joining #activity{grid-row:auto}
 #board:not(.joining) #gate{display:none}
 #gate{display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left;margin:0 0 20px;max-width:none;padding:22px 28px;background:#e4efff;color:#00245d}
 #gate small{font-weight:800;letter-spacing:.12em;color:#0021a5}
-#gate h1{font-size:clamp(28px,3vw,40px)}
+#gate h2{font-size:clamp(28px,3vw,40px)}
 #gate p{margin:5px 0 0}
-#join,.primary{background:#0021a5;color:white;border:0}
-#join{padding:15px 22px;white-space:nowrap}
-#access,#info,#profile{width:min(420px,92vw);max-height:90dvh;overflow:auto}
-#link,#team{width:100%;padding:9px;border:1px solid #abbcd4;border-radius:8px}
-#problem,#save-error{color:#a12d19}
+#picker,.primary{background:#0021a5;color:white;border:0}
+#picker{padding:14px;border-radius:12px;cursor:pointer}
+#info,#profile{width:min(420px,92vw);max-height:90dvh;overflow:auto}
+
+#save-error{color:#a12d19}
 #choices{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
 #choices button{font-size:21px;padding:6px}
 #welcome{display:flex;align-items:center;justify-content:space-between;gap:8px}

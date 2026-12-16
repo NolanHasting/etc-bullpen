@@ -5,8 +5,6 @@
   "scripts": {
     "build": "esbuild main.js --bundle --minify --outfile=public/app.js",
     "test": "firebase emulators:exec --only database --project demo-bullpen \"node test.mjs\"",
-    "launch": "node launch.mjs",
-    "prelaunch": "npm run build",
     "deploy": "npm run build && firebase deploy --only database,hosting --project etcbullpen"
   },
   "keywords": [],

@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'public/**'
+      - 'roster.json'
       - '*.js'
       - 'package*.json'
       - 'firebase.json'
