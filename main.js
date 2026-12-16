@@ -82,12 +82,12 @@ function inspect(i) {
 }
 
 function alerts(){return 'Notification'in window&&Notification.permission==='granted'&&localStorage.alerts==='yes'}
-function label(){$('bell').textContent=alerts()?'Tab alerts on ✓':'Enable tab alerts'}
+function label(){$('bell').textContent=alerts()?'Turn off open-tab alerts':'Enable open-tab alerts only'}
 function notify(title,body){try{new Notification(title,{body,tag:'bullpen',silent:true})}catch{toast('Desktop alerts unavailable in this browser.')}}
 $('bell').onclick=async()=>{
  if(alerts()){localStorage.alerts='no';label();return}
  try{if(await Notification.requestPermission()!=='granted')throw Error()
- localStorage.alerts='yes';label();notify('The Bullpen','Alerts enabled. Keep this tab open.')}
+ localStorage.alerts='yes';label();toast('Open-tab alerts only. For closed tab alerts, use the header button.')}
  catch{toast('Allow notifications in your desktop browser’s site settings.')}
 }
 let pickerNames=''
@@ -213,7 +213,7 @@ async function start(){
  if(local){connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});connectDatabaseEmulator(db,'127.0.0.1',9000)}
  await auth.authStateReady()
  if(!auth.currentUser)await signInAnonymously(auth)
- if(!local)push.start(app,db,auth.currentUser).catch(()=>{})
+ if(!local)push.start(app,db,auth.currentUser).catch(()=>push.unavailable())
  let online=false,loaded=false
  onValue(ref(db,'.info/serverTimeOffset'),s=>offset=s.val()||0)
  onValue(ref(db,'.info/connected'),s=>{online=s.val();connected=online&&loaded;draw()})
@@ -227,4 +227,4 @@ async function start(){
   draw()
  },lock)
 }
-start().catch(lock)
+start().catch(()=>{push.unavailable();lock()})

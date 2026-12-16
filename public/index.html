@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>The Bullpen</title><link rel="icon" id="fav" href="data:,"><link rel="stylesheet" href="style.css">
-<header><nav><a class="etc-brand" href="https://education.ufl.edu/etc/"><img src="etc-logo.png" alt="E-Learning, Technology and Communications"></a><strong>The Bullpen</strong><span id="sync">ETC</span><button id="bell" hidden>Enable alerts</button><button id="wall" hidden>Room display</button></nav></header>
+<header><nav><a class="etc-brand" href="https://education.ufl.edu/etc/"><img src="etc-logo.png" alt="E-Learning, Technology and Communications"></a><strong>The Bullpen</strong><span id="sync">ETC</span><button id="push">Enable closed tab alerts</button><button id="wall" hidden>Room display</button></nav></header>
 <main>
 <div id="board" class="joining">
 <section id="gate"><div><small>ETC · BETTER TOGETHER</small><h2>Which desk is yours?</h2><p>Tap your character or choose your name. We’ll remember it on this device.</p></div><select aria-label="Choose your name" id="picker"><option value="">Choose your name</option></select></section>
@@ -12,7 +12,7 @@
 <label id="custom-time" hidden>Minutes (1–480)<input type="number" id="minutes" min="1" max="480" step="1" required inputmode="numeric" value="20"></label><label for="call-note">Call note <small>(optional · public)</small></label><textarea id="call-note" maxlength="160" rows="2" placeholder="e.g. Preparing for a deadline"></textarea><button id="quiet" class="wide">Quiet voices<small>For a regular call</small></button><button id="silent" class="wide">Silence please<small>For important calls</small></button></div>
 <div id="active" hidden><p id="my"></p><button id="extra">+10 min</button> <button id="end">End my call</button><button class="wide" id="swap"></button></div></section>
 <section id="activity"><h2>Active calls</h2><div id="calls"></div></section>
-<button id="push" hidden>Enable closed tab alerts</button><small id="tip">Keep this tab open for alerts when the room needs to get quieter.</small><button id="leave">Switch desks</button></aside>
+<small id="tip">Use the header button for closed tab alerts.</small><button id="bell" hidden>Enable open-tab alerts only</button><button id="leave">Switch desks</button></aside>
 </div></div></main>
 <dialog id="status-panel"><form id="status-form"><h2>Set your status</h2>
 <label for="state">Availability</label><select id="state"></select>
