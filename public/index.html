@@ -5,7 +5,14 @@
 <section id="gate"><div><small>ETC · BETTER TOGETHER</small><h2>Which desk is yours?</h2><p>Tap your character or choose your name. We’ll remember it on this device.</p></div><select aria-label="Choose your name" id="picker"><option value="">Choose your name</option></select></section>
 <section id="banner" role="status"><div id="face"></div><div><h1 id="level"></h1><div id="desc"></div></div><button id="exit">Exit display</button></section>
 <div class="grid">
-<section id="map"><h2>Office map</h2><div id="scroll"><div id="floor"></div></div><small id="hint">Choose your name to manage your desk.</small></section>
+<section id="map"><div class="row room-nav"><h2 id="room-name">The Bullpen</h2>
+<button id="toggle-room" aria-controls="panels" aria-expanded="false"><span id="destination">Video Room</span> <span id="direction" aria-hidden="true">→</span></button></div>
+<div class="viewport"><div id="panels">
+<div id="scroll"><div id="floor"></div></div>
+<div id="video-scroll" inert><div id="library"></div></div>
+</div></div>
+<strong id="availability" role="status" hidden></strong>
+<small id="hint">Choose your name to manage your desk.</small></section>
 <aside><div id="welcome"><strong id="hello"></strong><button id="customize">Edit character</button></div>
 <section id="presence"><div class="row"><h2>Your status</h2><button id="edit-status">Change</button></div><div id="current-status"></div></section>
 <section id="meeting"><div class="row"><h2>Your call</h2><small id="who"></small></div><div id="new"><p>Duration</p><div id="times"></div>
@@ -17,7 +24,7 @@
 <dialog id="status-panel"><form id="status-form"><h2>Set your status</h2>
 <label for="state">Availability</label><select id="state"></select>
 <label id="status-time">Reset to working after (minutes)<input id="status-minutes" type="number" min="1" max="480" required value="30" inputmode="numeric"></label>
-<p>This only changes your desk. Use a call to ask the room for quiet.</p>
+<p>This only changes your desk on the map.</p>
 <div class="row"><button type="button" id="cancel-status">Cancel</button><button class="primary">Save status</button></div>
 </form></dialog><dialog id="info"><form method="dialog"><h2 id="person"></h2><p id="details"></p><button>Close</button></form></dialog><dialog id="profile"><form id="profile-form">
 <h2 id="profile-title">Customize my desk</h2>
@@ -31,4 +38,10 @@
 <fieldset><legend>Expression</legend><div id="faces"></div></fieldset>
 <fieldset><legend>Accessory</legend><div id="choices"></div></fieldset>
 <p id="save-error" role="alert"></p><div class="row"><button type="button" id="cancel-profile">Cancel</button><button class="primary" id="save-profile">Save desk</button></div>
+</form></dialog><dialog id="booking"><form id="booking-form">
+<h2>Video Room</h2><p id="booking-description"></p>
+<label id="length-label">Meeting length in minutes
+<input type="number" id="length-input" required min="1" max="480" value="30"></label>
+<div class="row"><button type="button" id="cancel-booking">Cancel</button><button id="save-booking">Start meeting</button></div>
 </form></dialog><output hidden id="toast"></output><script defer src="app.js"></script></html>
+
