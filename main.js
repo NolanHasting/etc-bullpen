@@ -23,7 +23,55 @@ const accessories = {
 let profiles = {}
 const profileFor = i => profiles['s' + i] || {}
 const nameFor = i => profileFor(i).name || roster[i]
+// Public directory choices, independent of the private seat assignments.
+const teams = {
+ comms: 'Alaisa Aliyah Emily Kevin Moxy', video: 'Ash Chase David Eileen Erin Ian Lydia Nolan',
+ web: 'Hari Jon Joshita Rachel Sai Jay', design: 'Kayla Scarlett Ty',
+ learning: 'Dom Taylor Catalina Deniz Macy Sage', gator: 'Jason Michael Student Bryce Cat Mark Sylvia Thomas'
+}
+const role = new Map(Object.entries(teams).flatMap(([icon,names])=>names.split(' ').map(name=>[name,icon])))
+for(const name of [...role.keys()].sort()) $('team').add(new Option(name,name))
+$('team').onchange=()=>{
+ const name=$('team').value
+ $('desk-name').value=name
+ if(!name)$('desk-name').focus()
+ chooseIcon(role.get(name)||'default')
+}
+function chooseIcon(value){
+ $('desk-icon').value=value
+ for(const b of $('choices').children)b.setAttribute('aria-pressed',b.value===value)
+}
+$('desk-icon').onchange=()=>{
+ chooseIcon($('desk-icon').value)
+ $('remove-photo').checked=true
+ $('desk-photo').value=''
+}
+let selected=null
+function join(i=null){
+ selected=i
+ $('join-title').textContent=i===null?'Join the office':'Desk '+(i+1)
+ $('problem').textContent=$('link').value=''
+ $('access').showModal()
+ $('link').focus()
+}
+$('join').onclick=()=>join()
+$('back').onclick=()=>$('access').close()
+$('join-form').onsubmit=e=>{
+ e.preventDefault()
+ const token=$('link').value.trim().split('#').pop()
+ if(!/^s([0-9]|1[0-9]|2[01])-[0-9a-f]{48}$/.test(token)){
+  $('problem').textContent='Paste the complete link from your invitation.'
+  return
+ }
+ if(selected!==null&&!token.startsWith('s'+selected+'-')){
+  $('problem').textContent='That link is for another desk. Choose the matching desk or use “Use desk link”.'
+  return
+ }
+ location.replace(location.pathname+location.search+'#'+token)
+ location.reload()
+}
 function inspect(i) {
+ if(!roster)return join(i)
  const call = current(i)
  $('person').textContent = nameFor(i)
  $('details').textContent = connected ? [text(call), call?.note].filter(Boolean).join('\n') : 'Waiting for connection'
@@ -32,12 +80,22 @@ function inspect(i) {
 
 for (const [value, label] of Object.entries(accessories)) {
  $('desk-icon').add(new Option(label, value))
+ const b=document.createElement('button')
+ b.type='button';b.value=value;b.title=label;b.setAttribute('aria-label',label)
+ b.textContent=value==='default'?'✦':label.split(' ')[0]
+ b.onclick=()=>{chooseIcon(value);$('remove-photo').checked=true;$('desk-photo').value=''}
+ $('choices').append(b)
 }
 
 $('customize').onclick = () => {
  const profile = profileFor(me)
- $('desk-name').value = nameFor(me)
- $('desk-icon').value = profile.icon || 'default'
+ const name=nameFor(me)
+ const numbered=/^Desk [0-9]+$/.test(name)
+ $('profile-title').textContent=numbered?'Who’s at '+name+'?':'Customize my desk'
+ $('team').value=role.has(name)?name:''
+ $('desk-name').value=numbered?'':name
+ $('save-error').textContent=''
+ chooseIcon(profile.icon || role.get(name) || 'default')
  $('desk-photo').value = ''
  $('remove-photo').checked = false
  $('remove-photo').disabled = !profile.photo
@@ -64,7 +122,7 @@ async function iconImage(file) {
 $('profile-form').onsubmit = async event => {
  event.preventDefault()
  const name = $('desk-name').value.trim()
- if (!name || !connected) return toast(name ? 'Reconnect to save your desk.' : 'Enter a display name.')
+ if (!name || !connected) return $('save-error').textContent=name?'Reconnect to save your desk.':'Enter a display name.'
  $('save-profile').disabled = true
  try {
   const file = $('desk-photo').files[0]
@@ -74,7 +132,7 @@ $('profile-form').onsubmit = async event => {
   await set(ref(db, 'room/profiles/s' + me), profile)
   $('profile').close()
  } catch (error) {
-  toast(error instanceof Error && error.message.startsWith('Choose') ? error.message : 'Could not save the desk. Check the image and connection.')
+  $('save-error').textContent=error.message?.startsWith('Choose')?error.message:'Could not save the desk. Check the image and connection.'
  } finally {
   $('save-profile').disabled = false
  }
@@ -105,12 +163,12 @@ function draw(){
  previous=connected?level:null
  $('calls').replaceChildren()
  if(!calls.length||!connected)$('calls').textContent=connected?'No calls right now.':'Waiting for updates…'
- if(connected)for(let c of calls){let btn=document.createElement('button');btn.textContent=c.name+' · '+levels[c.level]+' · '+Math.ceil((c.end-now())/60000)+'m';btn.onclick=()=>inspect(c.i);$('calls').append(btn)}
+ if(connected)for(let c of calls){let btn=document.createElement('button');btn.textContent=c.name+' · '+levels[c.level]+' · '+Math.ceil((c.end-now())/60000)+'m';if(c.note){const note=document.createElement('small');note.textContent=c.note;btn.append(note)}btn.onclick=()=>inspect(c.i);$('calls').append(btn)}
  desks.forEach((b,i)=>{
  let c=current(i),name=nameFor(i)
  const profile=profileFor(i)
  const icon=b.querySelector('.desk-accessory')
- const accessory=accessories[profile.icon]
+ const accessory=accessories[profile.icon || role.get(name.split(' ')[0])]
  const photo=/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(profile.photo || '') ? profile.photo : ''
  if (icon.dataset.value !== (photo || accessory || '')) {
   icon.dataset.value=photo || accessory || ''
@@ -119,11 +177,13 @@ function draw(){
   else if(accessory && profile.icon !== 'default')icon.textContent=accessory.split(' ')[0]
  }
  b.dataset.l=connected?c?.level||0:0;b.classList.toggle('you',i===me)
- b.lastChild.textContent=name
- $('who').textContent=nameFor(me)
+ b.lastChild.textContent=name.split(' ')[0]==='Desk'?name:name.split(' ')[0]
+
  b.title=name+' · '+(connected?text(c):'Unknown');b.setAttribute('aria-label',b.title)
  $('list').children[i].textContent=b.title
  })
+ $('hello').textContent='Hello, '+nameFor(me)+'!'
+ $('who').textContent='Desk '+(me+1)
  $('new').hidden=!!mine;$('active').hidden=!mine
  $('my').textContent=[text(mine),mine?.note].filter(Boolean).join('\n');$('swap').textContent=mine?.level===1?'Switch to silence':'Switch to quiet voices'
  for(let id of ['quiet','silent','swap','extra','end'])$(id).disabled=busy||!connected
@@ -159,17 +219,28 @@ $('wall').onclick=()=>document.body.classList.add('wall')
 $('exit').onclick=()=>document.body.classList.remove('wall')
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('exit').click()})
 $('leave').onclick=async()=>{await signOut(auth);location.replace(location.pathname)}
+desks.forEach((b,i)=>{
+ const name='Desk '+(i+1)
+ b.lastChild.textContent=name;b.dataset.l='0'
+ const item=document.createElement('button')
+ item.textContent=name;item.onclick=()=>inspect(i);$('list').append(item)
+})
 function show(){
+ $('board').classList.remove('joining')
+ $('access').close()
+ $('hint').textContent='Select a teammate for call details. Headsets indicate active calls.'
  $('board').hidden=$('wall').hidden=$('bell').hidden=false;$('gate').hidden=true;label()
  $('who').textContent=roster[me]
- roster.forEach((n,i)=>{let b=document.createElement('button');b.onclick=()=>inspect(i);$('list').append(b)})
+ if(/^Desk [0-9]+$/.test(nameFor(me)) && !sessionStorage['asked-'+me]){sessionStorage['asked-'+me]='yes';$('customize').click()}
  draw()
  $('scroll').scrollLeft=desks[me].offsetLeft-$('scroll').clientWidth/2
  let signature=''
  function tick(){let k=JSON.stringify(Object.values(data).map(c=>c&&Math.max(0,Math.ceil((c.end-now())/60000))));if(signature!==k){draw();signature=k}}
  setInterval(tick,1000);document.addEventListener('visibilitychange',tick)
 }
-function lock(){connected=false;document.body.classList.remove('wall');$('info').close();$('profile').close();$('gate').hidden=false;$('board').hidden=$('wall').hidden=$('bell').hidden=true;$('note').textContent='Could not join. Check your personal link or ask for a fresh invitation.'}
+function lock(){
+ if(roster){signOut(auth).finally(()=>location.reload());return}
+ connected=false;document.body.classList.remove('wall');$('info').close();$('profile').close();$('gate').hidden=false;$('wall').hidden=$('bell').hidden=true;$('note').textContent='Could not join. Check your personal link or ask for a fresh invitation.'}
 async function start(){
  const config=local?{projectId:'demo-bullpen',apiKey:'demo',databaseURL:'https://demo-bullpen-default-rtdb.firebaseio.com'}:await (await fetch('/__/firebase/init.json')).json()
  const app=initializeApp(config)
@@ -181,7 +252,7 @@ async function start(){
  const user=auth.currentUser||(await signInAnonymously(auth)).user
  const member=ref(db,'members/'+user.uid)
  if(invite){
- if(!/^s\d{1,2}-[0-9a-f]{48}$/.test(invite))throw Error()
+ if(!/^s([0-9]|1[0-9]|2[01])-[0-9a-f]{48}$/.test(invite))throw Error()
  const [seat,pass]=invite.split('-')
  await set(member,pass)
  localStorage['seat-'+user.uid]=seat

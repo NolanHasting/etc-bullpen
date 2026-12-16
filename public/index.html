@@ -1,22 +1,27 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>The Bullpen</title><link rel="icon" id="fav" href="data:,"><link rel="stylesheet" href="style.css">
 <header><nav><a class="etc-brand" href="https://education.ufl.edu/etc/"><img src="etc-logo.png" alt="E-Learning, Technology and Communications"></a><strong>The Bullpen</strong><span id="sync">ETC</span><button id="bell" hidden>Enable alerts</button><button id="wall" hidden>Room display</button></nav></header>
 <main>
-<section id="gate"><div class="mascot">🐊</div><h1>The Bullpen</h1><p id="note">Open your personal desk link to join the office.</p></section>
-<div id="board" hidden>
+<div id="board" class="joining">
+<section id="gate"><div><small>ETC · BETTER TOGETHER</small><h1>Find your desk</h1><p id="note">Choose your desk on the map or open your personal link to join.</p></div><button id="join">Use desk link →</button></section>
 <section id="banner" role="status"><div id="face"></div><div><h1 id="level"></h1><div id="desc"></div></div><button id="exit">Exit display</button></section>
 <div class="grid">
-<section id="map"><div class="row"><h2>Office map</h2><button id="mode">List view</button></div><div id="scroll"><div id="floor"></div></div><div id="list" hidden></div><small id="hint">Select a desk to see its request.</small></section>
-<aside><section><div class="row"><h2>Your call</h2><strong id="who"></strong></div><div id="new"><p>Duration</p><div id="times"></div><label for="call-note">Call note <small>(optional)</small></label><textarea id="call-note" maxlength="160" rows="2" placeholder="e.g. Recording a voiceover"></textarea><button id="quiet" class="wide">Quiet voices<small>For a regular call</small></button><button id="silent" class="wide">Silence please<small>For recording or presenting</small></button></div>
+<section id="map"><div class="row"><h2>Office map</h2><button id="mode">List view</button></div><div id="scroll"><div id="floor"></div></div><div id="list" hidden></div><small id="hint">Scroll across the map or switch to list view.</small></section>
+<aside><div id="welcome"><strong id="hello"></strong><button id="customize">Customize desk</button></div><section><div class="row"><h2>Your call</h2><small id="who"></small></div><div id="new"><p>Duration</p><div id="times"></div><label for="call-note">Call note <small>(optional)</small></label><textarea id="call-note" maxlength="160" rows="2" placeholder="e.g. Recording a voiceover"></textarea><button id="quiet" class="wide">Quiet voices<small>For a regular call</small></button><button id="silent" class="wide">Silence please<small>For recording or presenting</small></button></div>
 <div id="active" hidden><p id="my"></p><button id="extra">+10 min</button> <button id="end">End my call</button><button class="wide" id="swap"></button></div></section>
 <section><h2>Active calls</h2><div id="calls"></div></section>
-<small id="tip">Keep this tab open for alerts when the room needs to get quieter.</small><button id="customize">Customize my desk</button><button id="leave">Leave this desk</button></aside>
+<small id="tip">Keep this tab open for alerts when the room needs to get quieter.</small><button id="leave">Leave this desk</button></aside>
 </div></div></main>
+<dialog id="access"><form id="join-form">
+<h2 id="join-title">Join the office</h2><p>Paste your personal Bullpen link to unlock your desk. Your browser remembers it until you leave.</p>
+<label for="link">Personal desk link</label><input id="link" type="password" autocomplete="off" required><p id="problem" role="alert"></p>
+<div class="row"><button type="button" id="back">Cancel</button><button class="primary">Join office</button></div></form></dialog>
 <dialog id="info"><form method="dialog"><h2 id="person"></h2><p id="details"></p><button>Close</button></form></dialog><dialog id="profile"><form id="profile-form">
-<h2>Customize my desk</h2>
+<h2 id="profile-title">Customize my desk</h2>
+<label for="team">Choose your name</label><select id="team"><option value="">Enter a custom name</option></select>
 <label for="desk-name">Display name</label><input id="desk-name" maxlength="32" required>
-<label for="desk-icon">Character accessory</label><select id="desk-icon"></select>
+<label for="desk-icon">Character accessory</label><select id="desk-icon"></select><div id="choices"></div>
 <label for="desk-photo">Upload a personal icon</label><input id="desk-photo" type="file" accept="image/png,image/jpeg,image/webp">
 <small>PNG, JPEG or WebP up to 5 MB. Your desk icon is visible to office members.</small>
 <label><input id="remove-photo" type="checkbox"> Remove uploaded icon</label>
-<div class="row"><button type="button" id="cancel-profile">Cancel</button><button id="save-profile">Save desk</button></div>
+<p id="save-error" role="alert"></p><div class="row"><button type="button" id="cancel-profile">Cancel</button><button class="primary" id="save-profile">Save desk</button></div>
 </form></dialog><output hidden id="toast"></output><script defer src="app.js"></script></html>

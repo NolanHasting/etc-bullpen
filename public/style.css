@@ -36,3 +36,48 @@ textarea,#desk-name,#desk-icon{width:100%;padding:8px;border:1px solid #abbcd4;b
 .desk-accessory img{display:block;width:2.65cqw;height:2.65cqw;object-fit:cover;border:2px solid white;border-radius:50%}
 .desk span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:690px){.etc-brand img{width:112px}.etc-brand{margin-right:0}}
+.joining aside,.joining #banner{display:none}
+.joining .grid{grid-template-columns:minmax(0,1fr)}
+#board:not(.joining) #gate{display:none}
+#gate{display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left;margin:0 0 20px;max-width:none;padding:22px 28px;background:#e4efff;color:#00245d}
+#gate small{font-weight:800;letter-spacing:.12em;color:#0021a5}
+#gate h1{font-size:clamp(28px,3vw,40px)}
+#gate p{margin:5px 0 0}
+#join,.primary{background:#0021a5;color:white;border:0}
+#join{padding:15px 22px;white-space:nowrap}
+#access,#info,#profile{width:min(420px,92vw);max-height:90dvh;overflow:auto}
+#link,#team{width:100%;padding:9px;border:1px solid #abbcd4;border-radius:8px}
+#problem,#save-error{color:#a12d19}
+#choices{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+#choices button{font-size:21px;padding:6px}
+#welcome{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#hello{font-size:21px;letter-spacing:-.04em;color:#0021a5;overflow-wrap:anywhere}
+#customize{padding:9px 12px;white-space:nowrap}
+#calls button{display:block;text-align:left}
+#calls small{display:block;margin-top:5px;font-weight:400}
+#calls button,#info,#list button,aside{overflow-wrap:anywhere;min-width:0}
+#map{min-width:0}
+.desk .eyes,.desk .smile,.sound path,.record{transform-box:fill-box;transform-origin:center}
+.desk .eyes{animation:blink 5.3s var(--delay) infinite}
+.desk[data-l="0"] .head{animation:focus 4s ease-in-out var(--delay) infinite;transform-origin:40px 56px}
+.desk[data-l="0"] .paw{animation:tap .54s ease-in-out var(--delay) infinite alternate}
+.desk[data-l="0"] .right{animation-direction:alternate-reverse}
+.cursor{animation:pulse .95s steps(2) var(--delay) infinite}
+.desk:not([data-l="0"]) .work,.desk:not([data-l="1"]) .sound,.desk:not([data-l="2"]) .record{display:none}
+.desk[data-l="1"] .smile{animation:talk .55s infinite alternate}
+.desk[data-l="1"] .sound path{animation:talk .72s ease-in-out infinite alternate}
+.desk[data-l="2"] .record{animation:pulse 1.35s infinite}
+.desk[data-l="2"] .head{animation:none}
+.desk:hover .right,.desk:focus-visible .right{animation:wave .32s ease-in-out infinite alternate}
+@keyframes blink{0%,93%,97%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+@keyframes focus{0%,100%{transform:translateY(0)}40%{transform:translateY(2px) rotate(-4deg)}75%{transform:rotate(3deg)}}
+@keyframes tap{to{transform:translateY(-5px)}}
+@keyframes talk{to{transform:scaleY(.23)}}
+@keyframes wave{from{transform:translate(0,-19px)}to{transform:translate(6px,-26px)}}
+@keyframes pulse{50%{opacity:.4}}
+@media(max-width:1140px){#welcome{grid-column:1/-1}}
+@media(max-width:690px){#gate{align-items:stretch;flex-direction:column;padding:18px}aside section:first-of-type{grid-row:2}aside section:nth-of-type(2){grid-row:4}#map{grid-row:3}.joining #map{grid-row:1}#welcome{grid-row:1}.grid{grid-template-columns:minmax(0,1fr)}}
+.desk span{font-size:1.48cqw;padding:.16em .3em}
+.desk-accessory{right:-2%;top:22%;filter:drop-shadow(0 1px 1px white)}
+#choices button[aria-pressed=true]{background:#e4efff;border:2px solid #0021a5}
+#board.joining .desk span{font-size:clamp(11px,1.48cqw,15px)}
