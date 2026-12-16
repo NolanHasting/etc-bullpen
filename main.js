@@ -97,7 +97,10 @@ function draw(){
  $('level').textContent=levels[level];document.title=levels[level]+' · The Bullpen'
  $('desc').textContent=!connected?'Room status unavailable':lead?'Until '+stamp(lead.end)+' · '+calls.length+' active call'+(calls.length===1?'':'s'):'Normal conversation is fine.'
  $('sync').textContent=connected?'ETC · Live':'Offline'
- if(connected&&previous!==null&&level>previous&&lead.i!==me&&alerts())notify(levels[level],level===2?'Please move conversations outside until '+stamp(lead.end):'Please lower your voice until '+stamp(lead.end))
+ if(connected&&previous!==null&&level>previous&&lead.i!==me&&alerts()){
+  const call=level===2?'an important call':'a call'
+  notify(levels[level],`${lead.name} is on ${call} until ${stamp(lead.end)}.`)
+ }
  previous=connected?level:null
  $('calls').replaceChildren()
  if(!calls.length||!connected)$('calls').textContent=connected?'No calls right now.':'Waiting for updates…'
