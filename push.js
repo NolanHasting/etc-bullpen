@@ -6,10 +6,10 @@ export function pushControls(button,tip,desk,toast){
  const enabled=()=>localStorage.bullpenPush==='on' && Notification.permission==='granted'
  const update=()=>{
   button.hidden=!(messaging&&key&&serviceWorker)
-  button.textContent=enabled()?'Turn off closed-tab alerts':'Enable closed-tab alerts'
+  button.textContent=enabled()?'Turn off closed tab alerts':'Enable closed tab alerts'
   button.disabled=changing
-  tip.textContent=enabled()?'Closed-tab alerts are on for this browser.':
-   button.hidden?'Keep this tab open for alerts when the room needs to get quieter.':'Tab alerts need an open tab. Closed-tab alerts also work after you leave this page.'
+  tip.textContent=enabled()?'Closed tab alerts are on for this browser.':
+   button.hidden?'Keep this tab open for alerts when the room needs to get quieter.':'Tab alerts need an open tab. Closed tab alerts also work after you leave this page.'
  }
  async function sync(){
   if(!token||!enabled())return
@@ -27,7 +27,7 @@ export function pushControls(button,tip,desk,toast){
    await sync()
   }catch{
    localStorage.removeItem('bullpenPush')
-   toast('Could not enable closed-tab alerts. Check browser permissions and try again.')
+   toast('Could not enable closed tab alerts. Check browser permissions and try again.')
   }finally{changing=false;update()}
  }
  async function disable(){
