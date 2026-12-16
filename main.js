@@ -119,7 +119,6 @@ function draw(){
  b.lastChild.textContent=name
 
  b.title=name+' · '+(connected?(c?text(c):summary(i)):'Unknown');b.setAttribute('aria-label',b.title)
- $('list').children[i].textContent=b.title
  })
  if(me==null)return
  $('hello').textContent='Hello, '+nameFor(me)+'!'
@@ -158,7 +157,6 @@ for(let m of [15,30,45,60,null]){
  btn.onclick=()=>{duration=m;$('custom-time').hidden=m!==null;if(m===null)$('minutes').focus();for(let b of $('times').children)b.setAttribute('aria-pressed',b===btn)}
  $('times').append(btn)
 }
-$('mode').onclick=()=>{$('scroll').hidden=!$('scroll').hidden;$('list').hidden=!$('scroll').hidden;$('mode').textContent=$('list').hidden?'List view':'Map view'}
 $('wall').onclick=()=>document.body.classList.add('wall')
 $('exit').onclick=()=>document.body.classList.remove('wall')
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('exit').click()})
@@ -178,10 +176,6 @@ $('picker').onchange=()=>{
  if($('picker').value!=='')selectDesk(Number($('picker').value))
  $('picker').value=''
 }
-desks.forEach((b,i)=>{
- const item=document.createElement('button')
- item.onclick=()=>inspect(i);$('list').append(item)
-})
 $('wall').hidden=$('bell').hidden=false
 label()
 if(/^([0-9]|1[0-9]|2[01])$/.test(localStorage.bullpenDesk))selectDesk(Number(localStorage.bullpenDesk))

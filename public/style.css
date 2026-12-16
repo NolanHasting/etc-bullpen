@@ -16,7 +16,7 @@ aside{display:grid;gap:16px}#times{display:flex;gap:5px}#times button{padding:10
 .desk.you span{background:#164e85;color:white}.desk:hover svg,.desk:focus svg{transform:translateY(-4px)}.desk[data-l="1"] span{background:#ffcf55;color:#4b3200}.desk[data-l="2"] span{background:#be263c;color:white}
 .desk:not([data-l="0"]) .head{animation:bob 1.65s ease-in-out infinite}.desk[data-l="0"] .phones{display:none}
 @keyframes bob{50%{transform:translateY(-3px)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
-#calls button,#list button{display:flex;justify-content:space-between;width:100%;border:none;border-radius:0;border-bottom:1px solid #e3ebf2;padding:14px 0}#list{max-height:420px;overflow:auto}#tip{padding:0 5px}#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#142f4b;color:white;padding:14px 20px;border-radius:14px;z-index:5}dialog::backdrop{background:#142f4b66}
+#calls button{display:flex;justify-content:space-between;width:100%;border:none;border-radius:0;border-bottom:1px solid #e3ebf2;padding:14px 0}#tip{padding:0 5px}#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#142f4b;color:white;padding:14px 20px;border-radius:14px;z-index:5}dialog::backdrop{background:#142f4b66}
 #exit,.wall header,.wall .grid,.wall #banner:after,[hidden]{display:none!important}.wall #banner{position:fixed;inset:0;flex-direction:column;justify-content:center;text-align:center;margin:0;border-radius:0;font-size:3vw}.wall h1{font-size:10vw}.wall #exit{display:block!important;position:absolute;top:18px;right:18px}
 @media(max-width:1140px){.grid{grid-template-columns:1fr}aside{grid-row:1;grid-template-columns:1fr 1fr}#banner:after{display:none}}
 @media(max-width:690px){nav{flex-wrap:wrap;padding:12px 0;gap:8px}nav strong{font-size:18px}#sync{font-size:13px}nav button{padding:8px}aside{display:contents}aside section:first-child{grid-row:1}aside section:nth-child(2){grid-row:3}#map{grid-row:2}#banner{gap:12px;padding:16px;font-size:14px}#face svg{width:65px}section{padding:16px}#toast{width:90%}#map{min-width:0}}
@@ -55,7 +55,7 @@ textarea,#minutes,#state,#status-minutes{width:100%;padding:8px;border:1px solid
 #customize{padding:9px 12px;white-space:nowrap}
 #calls button{display:block;text-align:left}
 #calls small{display:block;margin-top:5px;font-weight:400}
-#calls button,#info,#list button,aside{overflow-wrap:anywhere;min-width:0}
+#calls button,#info,aside{overflow-wrap:anywhere;min-width:0}
 #map{min-width:0}
 .desk .eyes,.desk .smile,.sound path,.muted{transform-box:fill-box;transform-origin:center}
 .desk .eyes{animation:blink 5.3s var(--delay) infinite}
