@@ -146,27 +146,3 @@ textarea,#minutes,#state,#status-minutes{width:100%;padding:8px;border:1px solid
 @keyframes nudge{50%{transform:translateX(4px) translateY(-3px)}}
 #floor .desk.long-name span{display:block;white-space:nowrap;max-width:none;font-size:1.43cqw;padding-inline:.22em}
 @media(prefers-reduced-motion:reduce){#panels{transition:none}.signal #direction{animation:none}}
-
-#call-alert{
- position:fixed;
- inset:auto 16px 16px auto;
- z-index:6;
- display:flex;
- align-items:center;
- gap:16px;
- max-width:min(420px,calc(100% - 32px));
- padding:16px;
- border:1px solid #e6b34c;
- border-inline-start-width:6px;
- border-radius:14px;
- background:#fff1c6;
- color:#673600;
- box-shadow:0 8px 28px #142f4b33;
-}
-#call-alert[data-level="2"]{
- border-color:#d64758;
- background:#ffe5e7;
- color:#8c2030;
-}
-#call-alert p{margin:4px 0 0}
-#call-alert button{flex:none}
