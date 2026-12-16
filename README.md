@@ -36,9 +36,18 @@ Desktop alerts require permission, HTTPS and a running tab. Alerts fire on a ris
 
 ## Automatic deployments from GitHub
 
-GitHub Actions deploys Hosting and Realtime Database rules to etcbullpen after relevant changes reach main. It builds and runs the rules tests first. It does not run launch.mjs or replace roster data, desk links or profiles. The workflow uses short-lived Google credentials through Workload Identity Federation.
+GitHub Actions deploys Hosting and Realtime Database rules to etcbullpen after relevant changes reach main. It builds and runs the rules tests first. It does not run launch.mjs or replace roster data, desk links or profiles. Choose one authentication method below.
 
 ### Connect GitHub once
+
+1. In [Google Cloud Service Accounts](https://console.cloud.google.com/iam-admin/serviceaccounts?project=etcbullpen), confirm the project is etcbullpen. Create github-deploy or select it if it exists. Grant the account Firebase Hosting Admin, Firebase Realtime Database Admin and Service Usage Consumer on etcbullpen only. Leave the optional user access fields empty. Do not use the default Admin SDK account.
+2. Open the account, select Keys → Add key → Create new key → JSON → Create. If your organization blocks keys, use the keyless option below.
+3. In [GitHub Actions secrets](https://github.com/NolanHasting/etc-bullpen/settings/secrets/actions/new), name the repository secret FIREBASE_SERVICE_ACCOUNT_ETCBULLPEN. Paste the entire downloaded JSON directly into the secret field, including both braces. Save it. Never commit the file or share it in chat. Remove the downloaded copy and clear your clipboard. This credential stays valid until disabled or deleted. Rotate it regularly.
+4. Open [Deploy Bullpen](https://github.com/NolanHasting/etc-bullpen/actions/workflows/deploy.yml), click Run workflow, choose main and run. Adding a secret alone does not start a run. Check the deployment step and open https://etcbullpen.web.app.
+
+### Keyless alternative
+
+If FIREBASE_WIF_PROVIDER is set, the workflow uses it in preference to the JSON secret. After verifying a keyless deployment, revoke any unused deployment key and remove the corresponding secret.
 
 As the etcbullpen project owner, open [Google Cloud Shell](https://console.cloud.google.com/?project=etcbullpen&cloudshell=true) in your browser. Run this setup once. It grants the deployment identity access on etcbullpen and restricts GitHub authentication to the main branch of the Bullpen repository (GitHub repository ID 1499428564).
 
