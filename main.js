@@ -29,7 +29,7 @@ const nameFor = i => profileFor(i).name?.trim() || roster[i]
 const role = new Map(Object.entries({
  comms: 'Alaisa Aliyah Emily Kevin Moxy', video: 'Ash Erin Ian Nolan',
  web: 'Hari Jon Joshita Rachel Sai', design: 'Kayla Scarlett Ty',
- learning: 'Dom Taylor', gator: 'Jason Michael Student'
+ learning: 'Dom Taylor', gator: 'Jason Michael Vaishnavi'
 }).flatMap(([icon,names])=>names.split(' ').map(name=>[name,icon])))
 const push=pushControls($('push'),$('tip'),()=>me,toast)
 const edit=createEditor(accessories,role,nameFor,profileFor,async profile=>{
