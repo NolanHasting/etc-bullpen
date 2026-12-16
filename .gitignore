@@ -1,0 +1,8 @@
+node_modules/
+.firebase/
+*.log
+*.private.*
+.env*
+public/app.js
+public/app.js.*
+.DS_Store

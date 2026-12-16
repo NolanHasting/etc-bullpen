@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>The Bullpen</title><link rel="icon" id="fav" href="data:,"><link rel="stylesheet" href="style.css">
+<header><nav><strong><b>▂▅▇▃</b> The Bullpen</strong><span id="sync">ETC</span><button id="bell" hidden>Enable alerts</button><button id="wall" hidden>Room display</button></nav></header>
+<main>
+<section id="gate"><div class="mascot">🐊</div><h1>The Bullpen</h1><p id="note">Open your personal desk link to join the office.</p><button id="demo">Explore a sample office</button></section>
+<div id="board" hidden>
+<section id="banner" role="status"><div id="face"></div><div><h1 id="level"></h1><div id="desc"></div></div><button id="exit">Exit display</button></section>
+<div class="grid">
+<section id="map"><div class="row"><h2>Office map</h2><button id="mode">List view</button></div><div id="scroll"><div id="floor"></div></div><div id="list" hidden></div><small id="hint">Select a desk to see its request.</small></section>
+<aside><section><div class="row"><h2>Your call</h2><strong id="who"></strong></div><div id="new"><p>Duration</p><div id="times"></div><button id="quiet" class="wide">Quiet voices<small>For a regular call</small></button><button id="silent" class="wide">Silence please<small>For recording or presenting</small></button></div>
+<div id="active" hidden><p id="my"></p><button id="extra">+10 min</button> <button id="end">End my call</button><button class="wide" id="swap"></button></div></section>
+<section><h2>Active calls</h2><div id="calls"></div></section>
+<small id="tip">Keep this tab open for alerts when the room needs to get quieter.</small><button id="leave">Leave this desk</button></aside>
+</div></div></main>
+<dialog id="info"><form method="dialog"><h2 id="person"></h2><p id="details"></p><button id="simulate" hidden>Simulate call</button> <button>Close</button></form></dialog><output hidden id="toast"></output><script defer src="app.js"></script></html>

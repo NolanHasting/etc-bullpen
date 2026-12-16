@@ -1,0 +1,18 @@
+{
+ "rules":{
+  "members":{"$uid":{
+   ".read":"auth != null && auth.uid == $uid",
+   ".write":"auth != null && auth.uid == $uid && newData.isString() && newData.val().matches(/^[a-f0-9]{48}$/) && root.child('passes').child(newData.val()).isString()"
+  }},
+  "room":{
+   ".read":"auth != null && root.child('members').child(auth.uid).exists() && root.child('passes').child(root.child('members').child(auth.uid).val()).exists()",
+   "calls":{"$desk":{
+    ".write":"auth != null && root.child('members').child(auth.uid).exists() && root.child('passes').child(root.child('members').child(auth.uid).val()).val() == $desk",
+    ".validate":"newData.hasChildren(['level','end']) && newData.child('end').isNumber() && newData.child('end').val() > now && newData.child('end').val() <= now + 7250000",
+    "level":{".validate":"newData.val() == 1 || newData.val() == 2"},
+    "end":{".validate":"true"},
+    "$other":{".validate":"false"}
+   }}
+  }
+ }
+}
