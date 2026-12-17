@@ -1,6 +1,10 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>The Bullpen</title><link rel="icon" id="fav" href="data:,"><link rel="stylesheet" href="style.css">
 <header><nav><a class="etc-brand" href="https://education.ufl.edu/etc/"><img src="etc-logo.png" alt="E-Learning, Technology and Communications"></a><strong>The Bullpen</strong><span id="sync">ETC</span><button id="open-intercom" aria-haspopup="dialog" aria-controls="intercom" disabled>Office intercom</button><button id="push">Enable closed tab alerts</button><button id="wall" hidden>Room display</button></nav></header>
 <main>
+<div id="intercom-news" hidden>
+ <span><strong>New</strong> Use <b>Office intercom</b> in the header to make an announcement. When changing your call status, you can uncheck <b>Notify office</b> to skip the speaker announcement.</span>
+ <button id="dismiss-news" aria-label="Dismiss intercom update">×</button>
+</div>
 <div id="board" class="joining">
 <section id="gate"><div><small>ETC · BETTER TOGETHER</small><h2>Which desk is yours?</h2><p>Tap your character or choose your name. We’ll remember it on this device.</p></div><select aria-label="Choose your name" id="picker"><option value="">Choose your name</option></select></section>
 <section id="banner" role="status"><div id="face"></div><div><h1 id="level"></h1><div id="desc"></div></div><button id="exit">Exit display</button></section>
@@ -16,7 +20,8 @@
 <aside><div id="welcome"><strong id="hello"></strong><button id="customize">Edit character</button></div>
 <section id="presence"><div class="row"><h2>Your status</h2><button id="edit-status">Change</button></div><div id="current-status"></div></section>
 <section id="meeting"><div class="row"><h2>Your call</h2><small id="who"></small></div><div id="new"><p>Duration</p><div id="times"></div>
-<label id="custom-time" hidden>Minutes (1–480)<input type="number" id="minutes" min="1" max="480" step="1" required inputmode="numeric" value="20"></label><label for="call-note">Call note <small>(optional · public)</small></label><textarea id="call-note" maxlength="160" rows="2" placeholder="e.g. Preparing for a deadline"></textarea><button id="quiet" class="wide">Quiet voices<small>For a regular call</small></button><button id="silent" class="wide">Silence please<small>For important calls</small></button></div>
+<label id="custom-time" hidden>Minutes (1–480)<input type="number" id="minutes" min="1" max="480" step="1" required inputmode="numeric" value="20"></label><label for="call-note">Call note <small>(optional · public)</small></label><textarea id="call-note" maxlength="160" rows="2" placeholder="e.g. Preparing for a deadline"></textarea><label id="speaker-choice"><input id="notify-office" type="checkbox" checked><span>Notify office<small>Use the speaker when the room’s quiet level increases.</small></span></label>
+<button id="quiet" class="wide">Quiet voices<small>For a regular call</small></button><button id="silent" class="wide">Silence please<small>For important calls</small></button></div>
 <div id="active" hidden><p id="my"></p><button id="extra">+10 min</button> <button id="end">End my call</button><button class="wide" id="swap"></button></div></section>
 <section id="activity"><h2>Active calls</h2><div id="calls"></div></section>
 <small id="tip">Use the header button for closed tab alerts.</small><button id="bell" hidden>Enable open-tab alerts only</button><button id="leave">Switch desks</button></aside>
@@ -25,6 +30,8 @@
 <form id="intercom-form">
 <h2 id="intercom-title">Office intercom</h2>
 <p>The office Mac reads your message aloud when ETC Speaker is listening.</p>
+<p id="sender-preview"></p>
+<label id="sender-choice" hidden>Announcement from<select id="sender"></select></label>
 <div class="row"><label for="intercom-message">Message</label><small id="counter">0 / 120</small></div>
 <textarea id="intercom-message" maxlength="120" rows="3" required placeholder="Lunch is ready in the break room."></textarea>
 <small id="intercom-status" role="status"></small>

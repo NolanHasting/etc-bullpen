@@ -139,22 +139,38 @@ $('bell').onclick=async()=>{
  catch{toast('Allow notifications in your desktop browser’s site settings.')}
 }
 let pickerNames=''
+$('intercom-news').hidden=localStorage.intercomNewsSeen==='yes'
+$('dismiss-news').onclick=()=>{
+ $('intercom-news').hidden=true
+ localStorage.intercomNewsSeen='yes'
+}
 let intercomBusy=false
 const intercom=$('intercom')
 const message=$('intercom-message')
+function senderName(){
+ const desk=me??($('sender').value===''?null:Number($('sender').value))
+ return desk==null?'':nameFor(desk).replace(/\s+/g,' ').trim().slice(0,32)
+}
 function updateIntercom(){
  const text=message.value.trim()
  $('open-intercom').disabled=!connected
- $('announce').disabled=intercomBusy||!connected||!text
+ $('sender').disabled=intercomBusy||me!=null
+ $('sender-preview').hidden=me==null
+ $('sender-choice').hidden=me!=null
+ if(me!=null)$('sender-preview').textContent='Announcement from '+senderName()
+ $('announce').disabled=intercomBusy||!connected||!text||!senderName()
  $('counter').textContent=message.value.length+' / 120'
  $('cancel-intercom').disabled=intercomBusy
  message.disabled=intercomBusy
 }
+$('sender').onchange=updateIntercom
 $('open-intercom').onclick=()=>{
+ if(me==null)$('sender').replaceChildren(...Array.from($('picker').options,o=>new Option(o.text,o.value)))
  $('intercom-status').textContent=''
  updateIntercom()
  intercom.showModal()
- message.focus()
+ if(me==null)$('sender').focus()
+ else message.focus()
 }
 $('cancel-intercom').onclick=()=>intercom.close()
 intercom.oncancel=event=>{if(intercomBusy)event.preventDefault()}
@@ -163,13 +179,14 @@ message.oninput=updateIntercom
 $('intercom-form').onsubmit=async event=>{
  event.preventDefault()
  const text=message.value.trim().replace(/\s+/g,' ')
- if(intercomBusy||!connected||!text||text.length>120)return
+ const sender=senderName()
+ if(intercomBusy||!connected||!sender||!text||text.length>120)return
  intercomBusy=true
  updateIntercom()
  $('intercom-status').textContent='Sending…'
  try{
   // Expire queued writes on the server if the connection drops during submission.
-  await set(ref(db,'intercom'),{text,requestedAt:now(),sentAt:serverTimestamp()})
+  await set(ref(db,'intercom'),{text,sender,requestedAt:now(),sentAt:serverTimestamp()})
   intercom.close()
   toast('Sent to the office intercom.')
  }catch{
@@ -178,6 +195,17 @@ $('intercom-form').onsubmit=async event=>{
   intercomBusy=false
   updateIntercom()
  }
+}
+let speakerChoiceFor=''
+function showSpeakerChoice(call){
+ const key=me+'-'+(call?.level||0)
+ if(key!==speakerChoiceFor){
+  speakerChoiceFor=key
+  $(call?'swap':'quiet').before($('speaker-choice'))
+  $('notify-office').checked=call?.announceOnSpeaker!==false
+ }
+ $('speaker-choice').hidden=call?.level===2
+ $('notify-office').disabled=busy||!connected
 }
 function draw(){
  updateIntercom()
@@ -238,7 +266,8 @@ function draw(){
 
  b.title=name+' · '+(connected?(c?text(c):summary(i)):'Unknown');b.setAttribute('aria-label',b.title)
  })
- if(me==null)return
+ if(me==null){speakerChoiceFor='';return}
+ showSpeakerChoice(mine)
  $('hello').textContent='Hello, '+nameFor(me)+'!'
  $('current-status').textContent=connected?(mine?'On a call · '+text(mine)+' · '+summary(me):summary(me)):'Offline'
  $('edit-status').disabled=!connected
@@ -255,13 +284,14 @@ async function change(op){
  busy=true;draw()
  const key='s'+me
  const note=$('call-note').value.trim()
+ const announceOnSpeaker=$('notify-office').checked
  const update=c=>{
- if(typeof op==='number')return {level:op,end:now()+minutes*60000,...(note ? {note} : {})}
+ if(typeof op==='number')return {level:op,end:now()+minutes*60000,announceOnSpeaker,...(note ? {note} : {})}
  if(!c||c.end<=now())return
  if(op==='end')return null
  // Calls created before the intercom update may contain retired alert fields.
- const call={level:c.level,end:c.end,...(c.note!=null?{note:c.note}:{})}
- if(op==='swap')return {...call,level:3-c.level}
+ const call={level:c.level,end:c.end,announceOnSpeaker:c.announceOnSpeaker!==false,...(c.note!=null?{note:c.note}:{})}
+ if(op==='swap')return {...call,level:3-c.level,announceOnSpeaker:c.level===1?announceOnSpeaker:call.announceOnSpeaker}
  if(c.end<=now()+28200000)return {...call,end:c.end+600000}
  }
  try{

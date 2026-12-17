@@ -11,10 +11,10 @@ await t.clearDatabase()
 await assertFails(t.unauthenticatedContext().database().ref('office').once('value'))
 for(const path of ['room','members','passes'])await assertFails(a.ref(path).once('value'))
 const intercom=a.ref('intercom')
-const announcement={text:'Lunch is ready',requestedAt:Date.now(),sentAt:{'.sv':'timestamp'}}
+const announcement={text:'Lunch is ready',sender:'Nolan',requestedAt:Date.now(),sentAt:{'.sv':'timestamp'}}
 await assertFails(t.unauthenticatedContext().database().ref('intercom').set(announcement))
 await assertFails(t.unauthenticatedContext().database().ref('intercom').once('value'))
-for(const invalid of [{text:' '},{text:'x'.repeat(121)},{requestedAt:1},{sentAt:1},{volume:100}]){
+for(const invalid of [{sender:null},{sender:' '},{sender:'x'.repeat(33)},{text:' '},{text:'x'.repeat(121)},{requestedAt:1},{sentAt:1},{volume:100}]){
  await assertFails(intercom.set({...announcement,...invalid}))
 }
 await assertSucceeds(intercom.set({...announcement,requestedAt:Date.now()}))
@@ -34,6 +34,10 @@ await assertSucceeds(b.ref("office/videoMeetingEnd").remove())
 const mine=a.ref('office/calls/s15')
 await assertSucceeds(mine.set(call))
 assert.deepEqual((await b.ref('office/calls/s15').once('value')).val(),call)
+await assertSucceeds(mine.set({...call,announceOnSpeaker:false}))
+assert.equal((await b.ref('office/calls/s15/announceOnSpeaker').once('value')).val(),false)
+await assertFails(mine.set({...call,announceOnSpeaker:'false'}))
+await assertSucceeds(mine.set({...call,announceOnSpeaker:true}))
 await assertFails(a.ref('office/calls/s29').set(call))
 await assertFails(a.ref('office/calls/foo').set(call))
 await assertFails(a.ref('office/roster').set(seats))

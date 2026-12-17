@@ -48,9 +48,12 @@
     "intercom": {
       ".read": "auth != null",
       ".write": "auth != null && newData.exists() && (!data.exists() || data.child('sentAt').val() <= now - 15000)",
-      ".validate": "newData.hasChildren(['text','requestedAt','sentAt'])",
+      ".validate": "newData.hasChildren(['text','sender','requestedAt','sentAt'])",
       "text": {
         ".validate": "newData.isString() && newData.val().length <= 120 && newData.val().matches(/.*[^ ].*/)"
+      },
+      "sender": {
+        ".validate": "newData.isString() && newData.val().length <= 32 && newData.val().matches(/.*[^ ].*/)"
       },
       "requestedAt": {
         ".validate": "newData.isNumber() && newData.val() >= now - 10000 && newData.val() <= now + 5000"
@@ -72,6 +75,9 @@
         "$desk": {
           ".write": "auth != null && $desk.matches(/^s([0-9]|1[0-9]|2[01])$/)",
           ".validate": "newData.hasChildren(['level','end']) && newData.child('end').isNumber() && newData.child('end').val() > now && newData.child('end').val() <= now + 28850000",
+          "announceOnSpeaker": {
+            ".validate": "newData.isBoolean()"
+          },
           "level": {
             ".validate": "newData.val() == 1 || newData.val() == 2"
           },

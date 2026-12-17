@@ -152,3 +152,14 @@ nav{flex-wrap:wrap;padding-block:10px}
 #intercom-message{margin:6px 0;resize:vertical}
 #intercom-status{display:block;color:#a12d19}
 .intercom-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
+
+#intercom-news{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px 8px 16px;margin-bottom:16px;background:#e5efff;color:#193964;border-radius:12px;font-size:14px}
+#intercom-news strong{color:#0021a5;margin-right:6px}
+#intercom-news b{color:inherit;letter-spacing:normal;margin:0}
+#dismiss-news{background:transparent;border:0;padding:4px 9px;line-height:1.2;font-size:22px}
+.wall #intercom-news{display:none}
+#speaker-choice{display:flex;gap:9px;align-items:flex-start;cursor:pointer}
+#notify-office{accent-color:#0021a5;margin:3px 0 0;width:18px;height:18px;flex:none}
+#speaker-choice small{display:block;font-weight:400}
+#sender{display:block;width:100%;padding:8px;border:1px solid #abbcd4;border-radius:8px;margin:6px 0 12px}
+#sender-preview{color:#0021a5;font-weight:600}
