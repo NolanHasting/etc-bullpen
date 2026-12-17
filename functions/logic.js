@@ -14,7 +14,7 @@ function outgoing(call,subscriptions,now){
  const messages=new Map()
  for(const [uid,s] of Object.entries(subscriptions||{})){
   if(!s.token||s.desk===call.id||messages.has(s.token))continue
-  messages.set(s.token,{uid,token:s.token,data:{name:call.name,end:String(call.end),level:String(call.level)},
+  messages.set(s.token,{uid,token:s.token,data:{name:call.name,end:String(call.end),level:String(call.level),...(call.officeMessage?{officeMessage:call.officeMessage}:{})},
    webpush:{headers:{TTL:String(ttl),Urgency:'high',Topic:'bullpen'}}})
  }
  return [...messages.values()]
