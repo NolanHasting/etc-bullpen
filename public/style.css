@@ -146,3 +146,9 @@ textarea,#minutes,#state,#status-minutes{width:100%;padding:8px;border:1px solid
 @keyframes nudge{50%{transform:translateX(4px) translateY(-3px)}}
 #floor .desk.long-name span{display:block;white-space:nowrap;max-width:none;font-size:1.43cqw;padding-inline:.22em}
 @media(prefers-reduced-motion:reduce){#panels{transition:none}.signal #direction{animation:none}}
+
+nav{flex-wrap:wrap;padding-block:10px}
+#intercom{width:min(420px,92vw)}
+#intercom-message{margin:6px 0;resize:vertical}
+#intercom-status{display:block;color:#a12d19}
+.intercom-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}

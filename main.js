@@ -2,7 +2,7 @@ import {pushControls} from './push.js'
 import {portrait,defaults,createEditor} from './avatar.js'
 import {initializeApp} from 'firebase/app'
 import {getAuth,signInAnonymously,connectAuthEmulator} from 'firebase/auth'
-import {getDatabase,ref,set,onValue,connectDatabaseEmulator,runTransaction} from 'firebase/database'
+import {getDatabase,ref,set,onValue,connectDatabaseEmulator,runTransaction,serverTimestamp} from 'firebase/database'
 import seats from './roster.json'
 import {office,videoRoom} from './office.js'
 const $=id=>document.getElementById(id)
@@ -139,7 +139,48 @@ $('bell').onclick=async()=>{
  catch{toast('Allow notifications in your desktop browser’s site settings.')}
 }
 let pickerNames=''
+let intercomBusy=false
+const intercom=$('intercom')
+const message=$('intercom-message')
+function updateIntercom(){
+ const text=message.value.trim()
+ $('open-intercom').disabled=!connected
+ $('announce').disabled=intercomBusy||!connected||!text
+ $('counter').textContent=message.value.length+' / 120'
+ $('cancel-intercom').disabled=intercomBusy
+ message.disabled=intercomBusy
+}
+$('open-intercom').onclick=()=>{
+ $('intercom-status').textContent=''
+ updateIntercom()
+ intercom.showModal()
+ message.focus()
+}
+$('cancel-intercom').onclick=()=>intercom.close()
+intercom.oncancel=event=>{if(intercomBusy)event.preventDefault()}
+intercom.onclose=()=>{message.value=''}
+message.oninput=updateIntercom
+$('intercom-form').onsubmit=async event=>{
+ event.preventDefault()
+ const text=message.value.trim().replace(/\s+/g,' ')
+ if(intercomBusy||!connected||!text||text.length>120)return
+ intercomBusy=true
+ updateIntercom()
+ $('intercom-status').textContent='Sending…'
+ try{
+  // Expire queued writes on the server if the connection drops during submission.
+  await set(ref(db,'intercom'),{text,requestedAt:now(),sentAt:serverTimestamp()})
+  intercom.close()
+  toast('Sent to the office intercom.')
+ }catch{
+  $('intercom-status').textContent='Couldn’t send. Check your connection and wait 15 seconds between announcements.'
+ }finally{
+  intercomBusy=false
+  updateIntercom()
+ }
+}
 function draw(){
+ updateIntercom()
  const occupied=connected&&meetingEnd>now()
  const videoBusy=connected&&roster.slice(22).some((_,i)=>stateFor(i+22)==='busy')
  $('toggle-room').classList.toggle('signal',!video&&(videoBusy||occupied))

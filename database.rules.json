@@ -45,6 +45,23 @@
         }
       }
     },
+    "intercom": {
+      ".read": "auth != null",
+      ".write": "auth != null && newData.exists() && (!data.exists() || data.child('sentAt').val() <= now - 15000)",
+      ".validate": "newData.hasChildren(['text','requestedAt','sentAt'])",
+      "text": {
+        ".validate": "newData.isString() && newData.val().length <= 120 && newData.val().matches(/.*[^ ].*/)"
+      },
+      "requestedAt": {
+        ".validate": "newData.isNumber() && newData.val() >= now - 10000 && newData.val() <= now + 5000"
+      },
+      "sentAt": {
+        ".validate": "newData.val() == now"
+      },
+      "$other": {
+        ".validate": "false"
+      }
+    },
     "office": {
       "videoMeetingEnd": {
         ".write": "auth != null",

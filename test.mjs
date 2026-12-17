@@ -10,6 +10,17 @@ try {
 await t.clearDatabase()
 await assertFails(t.unauthenticatedContext().database().ref('office').once('value'))
 for(const path of ['room','members','passes'])await assertFails(a.ref(path).once('value'))
+const intercom=a.ref('intercom')
+const announcement={text:'Lunch is ready',requestedAt:Date.now(),sentAt:{'.sv':'timestamp'}}
+await assertFails(t.unauthenticatedContext().database().ref('intercom').set(announcement))
+await assertFails(t.unauthenticatedContext().database().ref('intercom').once('value'))
+for(const invalid of [{text:' '},{text:'x'.repeat(121)},{requestedAt:1},{sentAt:1},{volume:100}]){
+ await assertFails(intercom.set({...announcement,...invalid}))
+}
+await assertSucceeds(intercom.set({...announcement,requestedAt:Date.now()}))
+assert.equal((await b.ref('intercom/text').once('value')).val(),announcement.text)
+await assertFails(b.ref('intercom').set({...announcement,text:'Again'}))
+await assertFails(intercom.remove())
 const call={level:1,end:Date.now()+900000,note:'Recording a voiceover'}
 for(let i=22;i<=28;i++){
  await assertFails(a.ref('office/calls/s'+i).set(call))

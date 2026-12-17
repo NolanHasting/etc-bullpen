@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>The Bullpen</title><link rel="icon" id="fav" href="data:,"><link rel="stylesheet" href="style.css">
-<header><nav><a class="etc-brand" href="https://education.ufl.edu/etc/"><img src="etc-logo.png" alt="E-Learning, Technology and Communications"></a><strong>The Bullpen</strong><span id="sync">ETC</span><button id="push">Enable closed tab alerts</button><button id="wall" hidden>Room display</button></nav></header>
+<header><nav><a class="etc-brand" href="https://education.ufl.edu/etc/"><img src="etc-logo.png" alt="E-Learning, Technology and Communications"></a><strong>The Bullpen</strong><span id="sync">ETC</span><button id="open-intercom" aria-haspopup="dialog" aria-controls="intercom" disabled>Office intercom</button><button id="push">Enable closed tab alerts</button><button id="wall" hidden>Room display</button></nav></header>
 <main>
 <div id="board" class="joining">
 <section id="gate"><div><small>ETC · BETTER TOGETHER</small><h2>Which desk is yours?</h2><p>Tap your character or choose your name. We’ll remember it on this device.</p></div><select aria-label="Choose your name" id="picker"><option value="">Choose your name</option></select></section>
@@ -21,6 +21,15 @@
 <section id="activity"><h2>Active calls</h2><div id="calls"></div></section>
 <small id="tip">Use the header button for closed tab alerts.</small><button id="bell" hidden>Enable open-tab alerts only</button><button id="leave">Switch desks</button></aside>
 </div></div></main>
+<dialog id="intercom" aria-labelledby="intercom-title">
+<form id="intercom-form">
+<h2 id="intercom-title">Office intercom</h2>
+<p>The office Mac reads your message aloud when ETC Speaker is listening.</p>
+<div class="row"><label for="intercom-message">Message</label><small id="counter">0 / 120</small></div>
+<textarea id="intercom-message" maxlength="120" rows="3" required placeholder="Lunch is ready in the break room."></textarea>
+<small id="intercom-status" role="status"></small>
+<div class="intercom-actions"><button type="button" id="cancel-intercom">Cancel</button><button id="announce" class="primary" type="submit" disabled>Announce</button></div>
+</form></dialog>
 <dialog id="status-panel"><form id="status-form"><h2>Set your status</h2>
 <label for="state">Availability</label><select id="state"></select>
 <label id="status-time">Reset to working after (minutes)<input id="status-minutes" type="number" min="1" max="480" required value="30" inputmode="numeric"></label>
