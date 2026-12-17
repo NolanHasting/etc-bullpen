@@ -259,8 +259,10 @@ async function change(op){
  if(typeof op==='number')return {level:op,end:now()+minutes*60000,...(note ? {note} : {})}
  if(!c||c.end<=now())return
  if(op==='end')return null
- if(op==='swap')return {...c,level:3-c.level}
- if(c.end<=now()+28200000)return {...c,end:c.end+600000}
+ // Calls created before the intercom update may contain retired alert fields.
+ const call={level:c.level,end:c.end,...(c.note!=null?{note:c.note}:{})}
+ if(op==='swap')return {...call,level:3-c.level}
+ if(c.end<=now()+28200000)return {...call,end:c.end+600000}
  }
  try{
  if(!(await runTransaction(ref(db,'office/calls/'+key),update,{applyLocally:false})).committed)toast('Request changed. Check the current time.')
