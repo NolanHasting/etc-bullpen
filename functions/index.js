@@ -8,10 +8,10 @@ exports.bullpenAlerts=onValueWritten({
 },async event=>{
  const {before,after}=event.data
  const call=escalation(before.val(),after.val(),Date.now())
- if(!call)return
+ if(!call||call.notifyOffice===false)return
  const root=after.ref.root
  const current=leader((await after.ref.get()).val(),Date.now())
- if(!current||current.id!==call.id||current.level!==call.level||current.end!==call.end)return
+ if(!current||current.id!==call.id||current.level!==call.level||current.end!==call.end||current.notifyOffice===false)return
  // Rate limit public requests and suppress duplicate function deliveries.
  const sent=await root.child('pushLast/'+call.level).transaction(last=>{
   const now=Date.now()
@@ -23,7 +23,7 @@ exports.bullpenAlerts=onValueWritten({
  if(typeof alias==='string'&&alias.trim())call.name=alias.trim()
  const subscriptions=root.child('pushSubscribers')
  const subscribers=(await subscriptions.orderByChild('updated').limitToLast(100).once('value')).val()
- const jobs=outgoing(call,subscribers,Date.now())
+ const jobs=outgoing({...call,officeMessage:current.officeMessage},subscribers,Date.now())
  if(!jobs.length)return
  const result=await getMessaging().sendEach(jobs.map(({uid,...message})=>message))
  await Promise.all(result.responses.map(async (r,i)=>{
