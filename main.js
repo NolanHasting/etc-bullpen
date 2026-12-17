@@ -106,7 +106,7 @@ function selectDesk(i){
  me=i
  push.deskChanged()
  localStorage.bullpenDesk=String(i)
- $('call-note').value=''
+ resetCallForm()
  $('board').classList.remove('joining')
  $('hint').textContent='Select a teammate for call details. Headsets indicate active calls.'
  showRoom(i>=22)
@@ -173,9 +173,9 @@ function draw(){
  $('level').textContent=levels[level];document.title=levels[level]+' · The Bullpen'
  $('desc').textContent=!connected?'Room status unavailable':lead?'Until '+stamp(lead.end)+' · '+calls.length+' active call'+(calls.length===1?'':'s'):'Normal conversation is fine.'
  $('sync').textContent=connected?'ETC · Live':'Offline'
- if(connected&&previous!==null&&level>previous&&lead.i!==me&&alerts()&&!push.active()){
+ if(connected&&previous!==null&&level>previous&&lead.notifyOffice!==false&&lead.i!==me&&alerts()&&!push.active()){
   const call=level===2?'an important call':'a call'
-  notify(level,`${lead.name} is on ${call} until ${stamp(lead.end)}.`)
+  notify(level,`${lead.name} is on ${call} until ${stamp(lead.end)}.${lead.officeMessage?' '+lead.officeMessage:''}`)
  }
  previous=connected?level:null
  $('calls').replaceChildren()
@@ -207,6 +207,16 @@ function draw(){
  for(let id of ['quiet','silent','swap','extra','end'])$(id).disabled=busy||!connected
  $('extra').disabled||=mine?.end>now()+28200000
 }
+function resetCallForm(){
+ $('call-note').value=''
+ $('notify-office').checked=true
+ $('office-message').value=''
+ $('customize-alert').hidden=false
+ $('customize-alert').open=false
+}
+$('notify-office').onchange=()=>{
+ $('customize-alert').hidden=!$('notify-office').checked
+}
 async function change(op){
  if(busy||!connected||me==null||me>=22)return
  if(typeof op==='number'&&duration===null&&!$('minutes').reportValidity())return
@@ -214,8 +224,10 @@ async function change(op){
  busy=true;draw()
  const key='s'+me
  const note=$('call-note').value.trim()
+ const notifyOffice=$('notify-office').checked
+ const officeMessage=notifyOffice?$('office-message').value.trim():''
  const update=c=>{
- if(typeof op==='number')return {level:op,end:now()+minutes*60000,...(note ? {note} : {})}
+ if(typeof op==='number')return {level:op,end:now()+minutes*60000,notifyOffice,...(officeMessage?{officeMessage}:{}),...(note?{note}:{})}
  if(!c||c.end<=now())return
  if(op==='end')return null
  if(op==='swap')return {...c,level:3-c.level}
@@ -223,7 +235,7 @@ async function change(op){
  }
  try{
  if(!(await runTransaction(ref(db,'office/calls/'+key),update,{applyLocally:false})).committed)toast('Request changed. Check the current time.')
- else if(typeof op==='number')$('call-note').value=''
+ else if(typeof op==='number')resetCallForm()
  }catch{toast('Could not save your request. Try again when connected.')}
  finally{busy=false;draw()}
 }
@@ -243,7 +255,7 @@ $('leave').onclick=()=>{
  me=null
  showRoom(false)
  push.deskChanged()
- $('call-note').value=''
+ resetCallForm()
  $('board').classList.add('joining')
  $('hint').textContent='Choose your name to manage your desk.'
  draw()
